@@ -1,0 +1,25 @@
+{
+  "palettes": [
+    "white-signal-red"
+  ],
+  "types": [
+    "geist"
+  ],
+  "dealt": [
+    "geist",
+    "instrument-serif",
+    "newsreader"
+  ],
+  "moments": [
+    {
+      "id": "pinned-chapters",
+      "at": "2026-12-15T00:32:48.817Z",
+      "seed": "3a001346"
+    },
+    {
+      "id": "word-highlight",
+      "at": "2026-12-15T00:32:48.817Z",
+      "seed": "3a001346"
+    }
+  ]
+}

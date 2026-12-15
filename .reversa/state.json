@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "project": "naferreira_main",
+  "user_name": "Natan",
+  "chat_language": "pt-br",
+  "doc_language": "Português",
+  "answer_mode": "file",
+  "doc_level": null,
+  "output_folder": "_reversa_sdd",
+  "forward_folder": "_reversa_forward",
+  "phase": null,
+  "completed": [],
+  "pending": [],
+  "engines": ["opencode"],
+  "agents": [],
+  "checkpoints": {},
+  "created_files": [".reversa/state.json", "_reversa_sdd/newproject-brief.md"],
+  "newproject_progress": {
+    "mode": "guiado",
+    "stage": "done",
+    "started_at": "2026-12-14T00:00:00-03:00",
+    "last_checkpoint_at": "2026-12-14T14:00:00-03:00",
+    "completed_stages": ["ideator", "researcher", "drafter", "spec-sdd"],
+    "brief": "Landing-page de portfólio para meus projetos (em uso real e figurativos) com chatbot de FAQ que também serve como demonstração de capacidade técnica. Página profissional que demonstre o poder das skills usadas."
+  }
+}

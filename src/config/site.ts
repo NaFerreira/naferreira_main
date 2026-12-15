@@ -1,0 +1,17 @@
+/**
+ * Configuração com placeholders explícitos.
+ * Troque os valores marcados como PLACEHOLDER antes de publicar.
+ */
+export const base = import.meta.env.BASE_URL;
+
+/** Monta caminho respeitando o subcaminho do GitHub Pages. */
+export const link = (path: string) => `${base.replace(/\/$/, '')}${path}`;
+
+export const contact = {
+  whatsapp: '5517988362839',
+  email: 'naferreira.dev@gmail.com',
+  workana: '', // PLACEHOLDER: URL do perfil, vazio esconde o botão
+};
+
+export const whatsappHref = (message: string) =>
+  `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(message)}`;

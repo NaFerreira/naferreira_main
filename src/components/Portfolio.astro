@@ -1,0 +1,196 @@
+---
+import { Image } from 'astro:assets';
+import { projects, type Category } from '../content/projects';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const copy = t(lang);
+const key = lang === 'pt-BR' ? 'pt' : 'en';
+
+const countFor = (category: Category) =>
+  projects.filter((project) => project.category === category).length;
+
+// RF-07: só entram filtros de categorias que têm projeto.
+const filters = [
+  { id: 'all' as const, label: copy.portfolio.filters.all },
+  ...(['real', 'demo'] as const)
+    .filter((category) => countFor(category) > 0)
+    .map((category) => ({ id: category, label: copy.portfolio.filters[category] })),
+];
+
+const badgeFor = (category: Category) => copy.portfolio.badge[category];
+
+// Iniciais na moldura reservada (saem quando a captura real chegar).
+const stopWords = new Set(['de', 'da', 'do', 'das', 'dos', 'projeto']);
+const initials = (name: string) => {
+  const words = name
+    .split(/\s+/)
+    .filter((word) => word.length > 2 && !stopWords.has(word.toLowerCase()));
+  const letters =
+    words.length > 1
+      ? words.slice(0, 2).map((word) => word[0])
+      : [(words[0] ?? name).slice(0, 2)];
+  return letters.join('').toUpperCase();
+};
+---
+
+<section id="portfolio" class="border-b border-ink/10 bg-surface" data-portfolio>
+  <div class="mx-auto max-w-6xl px-5 py-16 lg:py-24">
+    <p class="text-sm font-medium uppercase tracking-[0.14em] text-accent">{copy.portfolio.eyebrow}</p>
+    <div class="mt-4 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <h2 class="max-w-[22ch] font-display text-3xl tracking-[-0.035em] md:text-4xl">
+        {copy.portfolio.title}
+      </h2>
+      <p class="max-w-[44ch] text-[0.95rem] leading-relaxed text-ink/70">{copy.portfolio.note}</p>
+    </div>
+
+    <div class="mt-10 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap gap-2" role="group" aria-label={copy.portfolio.filterLabel}>
+        {filters.map((filter, index) => (
+          <button
+            type="button"
+            data-filter={filter.id}
+            aria-pressed={index === 0 ? 'true' : 'false'}
+            class="rounded-full border border-ink/15 px-4 py-2 text-sm text-ink/80 transition-colors hover:border-ink/50 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+          >
+            {filter.label}
+          </button>
+        ))}
+      </div>
+      <p class="text-sm text-muted" data-count data-template={copy.portfolio.count} aria-live="polite">
+        {copy.portfolio.count.replace('{visible}', String(projects.length)).replace('{total}', String(projects.length))}
+      </p>
+    </div>
+
+    <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {projects.map((project) => (
+        <li data-category={project.category} class="group">
+          <a
+            href={project.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex h-full flex-col overflow-hidden rounded-xl border border-ink/10 bg-bg transition-transform duration-200 group-hover:-translate-y-0.5"
+          >
+            {project.image ? (
+              <div class="relative aspect-[16/9] overflow-hidden border-b border-ink/10 bg-surface">
+                <Image
+                  src={project.image}
+                  alt={project.alt[key]}
+                  format="webp"
+                  quality={88}
+                  widths={project.image.width > 900 ? [400, 800, 1200] : undefined}
+                  sizes="(min-width: 1024px) 368px, (min-width: 640px) 50vw, 100vw"
+                  loading="lazy"
+                  class:list={[
+                    'h-full w-full transition-transform duration-300 group-hover:scale-[1.02]',
+                    project.imageFit === 'contain' ? 'object-contain p-6' : 'object-cover',
+                  ]}
+                />
+              </div>
+            ) : (
+              <div
+                role="img"
+                aria-label={project.alt[key]}
+                class="relative aspect-[16/9] overflow-hidden border-b border-ink/10 bg-surface"
+              >
+                <div class="absolute inset-0 bg-[linear-gradient(to_right,rgba(10,10,10,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(10,10,10,0.06)_1px,transparent_1px)] bg-[size:32px_32px]"></div>
+                <span
+                  class="absolute bottom-4 right-4 font-display text-2xl tracking-tight text-ink/40"
+                  aria-hidden="true"
+                >
+                  {initials(project.name)}
+                </span>
+              </div>
+            )}
+
+            <div class="flex flex-1 flex-col p-5">
+              <h3 class="font-display text-lg tracking-tight">{project.name}</h3>
+
+              <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                <span class="inline-flex items-center gap-1.5 font-medium">
+                  <span
+                    class:list={[
+                      'h-1.5 w-1.5 rounded-full',
+                      project.category === 'real' ? 'bg-accent' : 'bg-ink/35',
+                    ]}
+                    aria-hidden="true"
+                  ></span>
+                  {badgeFor(project.category)}
+                </span>
+                {project.client && (
+                  <>
+                    <span class="text-muted" aria-hidden="true">·</span>
+                    <span class="text-muted">{project.client}</span>
+                  </>
+                )}
+              </p>
+
+              <p class="mt-3 text-[0.925rem] leading-relaxed text-ink/70">{project.desc[key]}</p>
+              {project.credit && (
+                <p class="mt-2 text-xs text-muted">
+                  {copy.portfolio.credit} {project.credit}
+                </p>
+              )}
+              <div class="mt-auto flex items-end justify-between gap-3 pt-4">
+                <p class="text-xs text-muted">{project.tech.join(' · ')}</p>
+                {project.year && <span class="text-xs text-muted">{project.year}</span>}
+              </div>
+              <span class="mt-3 inline-flex items-center gap-1 text-sm text-accent">
+                {copy.portfolio.visit}
+                <span aria-hidden="true">↗</span>
+              </span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <p class="mt-8 hidden text-sm text-muted" data-empty>{copy.portfolio.empty}</p>
+  </div>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('[data-portfolio]');
+
+  if (section) {
+    const buttons = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-category]'));
+    const count = section.querySelector<HTMLElement>('[data-count]');
+    const empty = section.querySelector<HTMLElement>('[data-empty]');
+
+    const apply = (filter: string) => {
+      let visible = 0;
+      cards.forEach((card) => {
+        const show = filter === 'all' || card.dataset.category === filter;
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+      if (count) {
+        const template = count.dataset.template ?? '{visible}/{total}';
+        count.textContent = template
+          .replace('{visible}', String(visible))
+          .replace('{total}', String(cards.length));
+      }
+      if (empty) empty.hidden = visible !== 0;
+    };
+
+    buttons.forEach((button, index) => {
+      button.addEventListener('click', () => {
+        buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+        apply(button.dataset.filter ?? 'all');
+      });
+
+      // RNF-04: setas movem o foco entre os filtros.
+      button.addEventListener('keydown', (event) => {
+        const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+        if (step === 0) return;
+        event.preventDefault();
+        buttons[(index + step + buttons.length) % buttons.length].focus();
+      });
+    });
+  }
+</script>
