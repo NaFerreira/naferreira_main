@@ -1,4 +1,5 @@
 ---
+import Flag from './Flag.astro';
 import { link, whatsappHref } from '../config/site';
 import { t, type Lang } from '../i18n/ui';
 
@@ -11,7 +12,7 @@ const copy = t(lang);
 const wa = whatsappHref(copy.hero.whatsappMessage);
 
 const languageLink =
-  'rounded px-1 py-0.5 text-sm transition-colors hover:text-accent';
+  'inline-flex items-center gap-1.5 rounded px-1 py-0.5 text-sm text-ink/70 transition-colors hover:text-ink';
 const currentLanguageLink = 'text-ink font-medium underline decoration-accent decoration-2 underline-offset-4';
 
 const navLink = 'py-2 text-sm text-ink/80 transition-colors hover:text-accent';
@@ -42,16 +43,28 @@ const navLink = 'py-2 text-sm text-ink/80 transition-colors hover:text-accent';
         <a
           href={link('/')}
           data-keep-hash
+          hreflang="pt-BR"
+          lang="pt-BR"
+          aria-label="Português"
           aria-current={lang === 'pt-BR' ? 'true' : undefined}
           class:list={[languageLink, lang === 'pt-BR' && currentLanguageLink]}
-        >PT</a>
+        >
+          <Flag country="br" />
+          <span>PT</span>
+        </a>
         <span class="text-muted" aria-hidden="true">/</span>
         <a
           href={link('/en/')}
           data-keep-hash
+          hreflang="en"
+          lang="en"
+          aria-label="English"
           aria-current={lang === 'en' ? 'true' : undefined}
           class:list={[languageLink, lang === 'en' && currentLanguageLink]}
-        >EN</a>
+        >
+          <Flag country="us" />
+          <span>EN</span>
+        </a>
       </div>
 
       <details class="relative md:hidden" data-menu>

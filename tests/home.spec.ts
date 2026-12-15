@@ -33,6 +33,18 @@ test.describe('página em português', () => {
     expect(problems).toEqual([]);
   });
 
+  test('o seletor de idioma mostra bandeira e nome acessível', async ({ page }) => {
+    await page.goto('./');
+
+    const pt = page.getByRole('link', { name: 'Português' });
+    const en = page.getByRole('link', { name: 'English' });
+
+    await expect(pt).toHaveAttribute('aria-current', 'true');
+    await expect(pt.locator('svg')).toHaveAttribute('aria-hidden', 'true');
+    await expect(en).toHaveAttribute('hreflang', 'en');
+    await expect(en.locator('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   test('navega pelas âncoras existentes', async ({ page, viewport }) => {
     await page.goto('./');
 
