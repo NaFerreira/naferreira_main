@@ -88,6 +88,15 @@ test.describe('página em português', () => {
     expect(top).toBeLessThanOrEqual(1);
     await expect(header).toBeInViewport();
   });
+
+  test('a frase de SEO termina de acender antes de sair da tela', async ({ page }) => {
+    await page.goto('./#seo');
+
+    await page.waitForFunction(() => {
+      const words = Array.from(document.querySelectorAll('.statement-word'));
+      return words.length > 0 && words.every((word) => word.classList.contains('is-lit'));
+    });
+  });
 });
 
 test.describe('versão em inglês', () => {
