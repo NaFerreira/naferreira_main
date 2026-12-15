@@ -62,6 +62,13 @@ export const languages = {
       built: 'Feito com Astro e Tailwind CSS.',
       contact: 'Contato',
     },
+    chat: {
+      open: 'Abrir o chat',
+      close: 'Fechar o chat',
+      title: 'Chat em breve',
+      desc: 'O assistente ainda está em construção. Enquanto isso, fale comigo direto no WhatsApp.',
+      cta: 'Falar no WhatsApp',
+    },
     languageName: 'Idioma',
   },
   en: {
@@ -126,6 +133,13 @@ export const languages = {
       rights: 'All rights reserved.',
       built: 'Built with Astro and Tailwind CSS.',
       contact: 'Contact',
+    },
+    chat: {
+      open: 'Open chat',
+      close: 'Close chat',
+      title: 'Chat coming soon',
+      desc: 'The assistant is still being built. In the meantime, message me directly on WhatsApp.',
+      cta: 'Chat on WhatsApp',
     },
     languageName: 'Language',
   },

@@ -24,7 +24,7 @@ export interface Project {
   imageFit?: 'cover' | 'contain';
   /** Verificado no HTML publicado de cada site. */
   tech: string[];
-  /** Omitido enquanto Natan não informar: o cartão não reserva espaço. */
+  /** Ano de publicação; sem ele o cartão não reserva espaço. */
   year?: number;
   link: string;
   credit?: string;
@@ -48,6 +48,7 @@ export const projects: Project[] = [
     image: ramosThumb,
     imageFit: 'contain',
     tech: ['Astro', 'CSS'],
+    year: 2026,
     link: 'https://ramoscountry.com.br',
   },
   {
@@ -66,6 +67,7 @@ export const projects: Project[] = [
     image: oldschoolThumb,
     imageFit: 'contain',
     tech: ['Astro', 'CSS'],
+    year: 2026,
     link: 'https://naferreira.github.io/oldschool-barbershop/',
   },
   {
@@ -83,6 +85,7 @@ export const projects: Project[] = [
     image: clinicaThumb,
     imageFit: 'cover',
     tech: ['Astro', 'CSS'],
+    year: 2026,
     link: 'https://naferreira.github.io/clinica_aurora/',
   },
   {
@@ -100,6 +103,7 @@ export const projects: Project[] = [
     image: oldschoolThumb,
     imageFit: 'contain',
     tech: ['Astro', 'CSS'],
+    year: 2026,
     link: 'https://naferreira.github.io/oldschool-barbershop_v2/',
   },
   {
@@ -116,6 +120,7 @@ export const projects: Project[] = [
     },
     image: serDigitalThumb,
     tech: ['HTML5', 'CSS3'],
+    year: 2023,
     link: 'https://naferreira.github.io/SerDigital/',
   },
   {
@@ -132,6 +137,7 @@ export const projects: Project[] = [
     },
     image: angelsThumb,
     tech: ['HTML5', 'CSS3'],
+    year: 2023,
     link: 'https://naferreira.github.io/Projeto_AngelsHotels/',
   },
   {
@@ -148,6 +154,7 @@ export const projects: Project[] = [
     },
     image: priceCardThumb,
     tech: ['HTML5', 'CSS3'],
+    year: 2023,
     link: 'https://naferreira.github.io/projetoPrice_Cards/',
   },
   {
@@ -164,6 +171,7 @@ export const projects: Project[] = [
     },
     image: aprenserThumb,
     tech: ['HTML5', 'CSS3'],
+    year: 2023,
     link: 'https://naferreira.github.io/ProjetoAprenser/',
     credit: 'Serliv',
   },
@@ -181,6 +189,7 @@ export const projects: Project[] = [
     },
     image: modaOraThumb,
     tech: ['HTML5', 'CSS3'],
+    year: 2023,
     link: 'https://naferreira.github.io/ProjetoModaOra/',
   },
 ];

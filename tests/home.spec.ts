@@ -131,6 +131,50 @@ test.describe('versão em inglês', () => {
   });
 });
 
+test.describe('atalho do chat (placeholder)', () => {
+  test('fica visível com nome acessível e painel fechado', async ({ page }) => {
+    await page.goto('./');
+
+    const toggle = page.getByRole('button', { name: 'Abrir o chat' });
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#chat-panel')).toBeHidden();
+  });
+
+  test('abre o aviso de "em breve" e fecha com Esc devolvendo o foco', async ({ page }) => {
+    await page.goto('./');
+
+    const toggle = page.locator('[data-chat-toggle]');
+    await toggle.click();
+
+    const panel = page.locator('#chat-panel');
+    await expect(panel).toBeVisible();
+    await expect(panel).toContainText('Chat em breve');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle).toHaveAccessibleName('Fechar o chat');
+
+    const link = panel.getByRole('link', { name: /WhatsApp/ });
+    await expect(link).toHaveAttribute('href', /^https:\/\/wa\.me\//);
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', /noopener/);
+    await expect(link).toHaveAttribute('rel', /noreferrer/);
+
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(toggle).toBeFocused();
+  });
+
+  test('fecha ao clicar fora do painel', async ({ page }) => {
+    await page.goto('./');
+
+    await page.getByRole('button', { name: 'Abrir o chat' }).click();
+    await expect(page.locator('#chat-panel')).toBeVisible();
+
+    await page.locator('#conteudo').click({ position: { x: 10, y: 10 } });
+    await expect(page.locator('#chat-panel')).toBeHidden();
+  });
+});
+
 test.describe('menu mobile', () => {
   test('abre e fecha por teclado', async ({ page, viewport }) => {
     test.skip((viewport?.width ?? 0) >= 768, 'menu só aparece no celular');

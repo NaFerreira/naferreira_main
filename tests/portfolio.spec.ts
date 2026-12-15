@@ -56,8 +56,10 @@ test.describe('portfólio', () => {
     await expect(page.locator('[data-category="real"]').first()).toContainText('Astro');
     await expect(page.locator('[data-category]').last()).toContainText('HTML5');
 
-    // Nenhum ano inventado: enquanto o dado não existe, nada é renderizado.
-    await expect(page.locator('[data-category]').first()).not.toContainText(/\b(19|20)\d{2}\b/);
+    // Anos informados: 2026 nos projetos novos, 2023 nos antigos (nada inventado).
+    await expect(page.locator('[data-category="real"]').first()).toContainText('2026');
+    await expect(page.locator('[data-category]').filter({ hasText: 'Clínica' })).toContainText('2026');
+    await expect(page.locator('[data-category]').filter({ hasText: 'Moda Ora' })).toContainText('2023');
   });
 
   test('as imagens carregam sob demanda, em webp e dentro do subcaminho', async ({ page }) => {
