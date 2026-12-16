@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.route('**/geo', (route) => route.fulfill({ json: { country: 'BR' } }));
+});
+
 test.describe('portfólio', () => {
   test('lista os nove projetos com categoria', async ({ page }) => {
     await page.goto('./#portfolio');

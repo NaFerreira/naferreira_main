@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "naferreira-chat",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-16",
+  "observability": { "enabled": true },
+  "vars": {
+    "GEMINI_MODEL": "gemini-4-hydrogen",
+    "ALLOWED_ORIGINS": "https://naferreira.github.io,http://localhost:4321"
+  },
+  "ratelimits": [
+    {
+      "name": "CHAT_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 10, "period": 60 }
+    }
+  ]
+}

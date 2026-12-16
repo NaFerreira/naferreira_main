@@ -1,0 +1,43 @@
+---
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const copy = t(lang);
+---
+
+<section id="chatbot" class="border-b border-ink/10 bg-bg">
+  <div
+    class="mx-auto grid max-w-6xl gap-10 px-5 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-24"
+  >
+    <div>
+      <p class="text-sm font-medium uppercase tracking-[0.14em] text-accent">{copy.chatbot.eyebrow}</p>
+      <h2 class="mt-4 max-w-[24ch] font-display text-3xl tracking-[-0.035em] md:text-4xl">
+        {copy.chatbot.title}
+      </h2>
+      <p class="mt-5 max-w-[46ch] text-[0.95rem] leading-relaxed text-ink/70">{copy.chatbot.lead}</p>
+      <button
+        type="button"
+        data-chat-open
+        class="mt-7 inline-flex items-center gap-2 rounded-md bg-ink px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-accent"
+      >
+        {copy.chatbot.cta}
+        <span aria-hidden="true">↗</span>
+      </button>
+    </div>
+
+    <ul class="grid gap-3">
+      {copy.chatbot.points.map((point, index) => (
+        <li
+          class="flex items-start gap-3 rounded-lg border border-ink/10 bg-surface px-4 py-3 text-sm leading-relaxed text-ink/80"
+        >
+          <span class="font-display text-accent" aria-hidden="true">0{index + 1}</span>
+          <span>{point}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

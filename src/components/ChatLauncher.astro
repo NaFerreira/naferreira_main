@@ -1,5 +1,5 @@
 ---
-import { whatsappHref } from '../config/site';
+import { chatEndpoint, whatsappHref } from '../config/site';
 import { t, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -12,24 +12,113 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
 ---
 
 <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end print:hidden" data-chat>
-  <!-- Placeholder do chatbot: o painel de conversa entra no bloco 3. -->
-  <div
+  <section
     id="chat-panel"
-    class="mb-3 w-[min(17rem,calc(100vw-2.5rem))] rounded-xl border border-ink/10 bg-bg p-4 shadow-xl"
-    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="chat-title"
+    class="mb-3 hidden max-h-[min(32rem,calc(100dvh-7rem))] w-[min(23.75rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-xl border border-ink/10 bg-bg shadow-xl"
+    data-endpoint={chatEndpoint}
+    data-lang={lang}
+    data-label-you={copy.chat.you}
+    data-label-assistant={copy.chat.assistant}
+    data-label-loading={copy.chat.loading}
+    data-label-error={copy.chat.error}
+    data-label-retry={copy.chat.retry}
+    data-label-rate-limited={copy.chat.rateLimited}
+    data-label-unavailable={copy.chat.unavailable}
+    data-counter={copy.chat.counter}
+    data-open-label={copy.chat.open}
+    data-close-label={copy.chat.close}
   >
-    <p class="font-display text-base tracking-tight">{copy.chat.title}</p>
-    <p class="mt-1 text-sm leading-relaxed text-ink/70">{copy.chat.desc}</p>
-    <a
-      href={wa}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="mt-3 inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-2 text-sm font-medium text-white"
+    <header class="flex items-start justify-between gap-3 border-b border-ink/10 px-4 py-3">
+      <div>
+        <h2 id="chat-title" class="font-display text-base tracking-tight">{copy.chat.title}</h2>
+        <p class="mt-0.5 text-xs text-muted">{copy.chat.subtitle}</p>
+      </div>
+      <button
+        type="button"
+        data-chat-close
+        aria-label={copy.chat.close}
+        class="-mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink/60 transition-colors hover:bg-surface hover:text-ink"
+      >
+        <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true" focusable="false">
+          <path
+            d="M6 6l12 12M18 6L6 18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"></path>
+        </svg>
+      </button>
+    </header>
+
+    <div
+      class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-4"
+      data-chat-log
+      role="log"
+      aria-live="polite"
+      aria-relevant="additions text"
     >
-      {copy.chat.cta}
-      <span aria-hidden="true">↗</span>
-    </a>
-  </div>
+      <p class="max-w-[85%] rounded-lg bg-surface px-3 py-2 text-sm leading-relaxed">
+        {copy.chat.greeting}
+      </p>
+      <div data-chat-suggestions>
+        <p class="text-[0.7rem] font-medium uppercase tracking-[0.12em] text-muted">
+          {copy.chat.suggestionsLabel}
+        </p>
+        <ul class="mt-2 flex flex-wrap gap-2">
+          {copy.chat.suggestions.map((question) => (
+            <li>
+              <button
+                type="button"
+                data-suggestion={question}
+                class="rounded-full border border-ink/15 px-3 py-1.5 text-left text-xs text-ink/80 transition-colors hover:border-ink/40 hover:text-ink"
+              >
+                {question}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <form class="border-t border-ink/10 px-4 py-3" data-chat-form>
+      <label class="sr-only" for="chat-message">{copy.chat.placeholder}</label>
+      <div class="flex items-end gap-2">
+        <textarea
+          id="chat-message"
+          name="message"
+          rows="1"
+          required
+          placeholder={copy.chat.placeholder}
+          class="max-h-24 min-h-11 flex-1 resize-none rounded-lg border border-ink/15 bg-bg px-3 py-2 text-sm leading-relaxed"
+          data-chat-input></textarea>
+        <button
+          type="submit"
+          data-chat-send
+          aria-label={copy.chat.send}
+          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-accent text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <svg viewBox="0 0 24 24" class="h-5 w-5" aria-hidden="true" focusable="false">
+            <path
+              d="M12 19V5M5 12l7-7 7 7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="mt-1.5 flex items-center justify-between gap-2 text-xs text-muted">
+        <span data-chat-counter aria-live="polite"></span>
+        <a href={wa} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-ink">
+          {copy.chat.whatsapp} ↗
+        </a>
+      </div>
+    </form>
+  </section>
 
   <button
     type="button"
@@ -37,8 +126,6 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
     aria-expanded="false"
     aria-controls="chat-panel"
     aria-label={copy.chat.open}
-    data-label-open={copy.chat.open}
-    data-label-close={copy.chat.close}
     class="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-lg transition-transform hover:scale-105 active:scale-95"
   >
     <svg viewBox="0 0 24 24" class="h-6 w-6" aria-hidden="true" focusable="false">
@@ -52,34 +139,334 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
 </div>
 
 <script>
-  const chat = document.querySelector<HTMLElement>('[data-chat]');
+  const root = document.querySelector<HTMLElement>('[data-chat]');
+  const panel = document.querySelector<HTMLElement>('#chat-panel');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-chat-toggle]');
 
-  if (chat) {
-    const toggle = chat.querySelector<HTMLButtonElement>('[data-chat-toggle]');
-    const panel = chat.querySelector<HTMLElement>('#chat-panel');
+  if (root && panel && toggle) {
+    const log = panel.querySelector<HTMLElement>('[data-chat-log]');
+    const form = panel.querySelector<HTMLFormElement>('[data-chat-form]');
+    const input = panel.querySelector<HTMLTextAreaElement>('[data-chat-input]');
+    const send = panel.querySelector<HTMLButtonElement>('[data-chat-send]');
+    const counter = panel.querySelector<HTMLElement>('[data-chat-counter]');
+    const suggestions = panel.querySelector<HTMLElement>('[data-chat-suggestions]');
 
-    if (toggle && panel) {
-      const setOpen = (open: boolean) => {
-        panel.hidden = !open;
-        toggle.setAttribute('aria-expanded', String(open));
-        toggle.setAttribute(
-          'aria-label',
-          (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? '',
-        );
+    const endpoint = () => panel.dataset.endpoint?.trim() ?? '';
+    const lang = panel.dataset.lang ?? 'pt-BR';
+    const labels = {
+      you: panel.dataset.labelYou ?? '',
+      assistant: panel.dataset.labelAssistant ?? '',
+      loading: panel.dataset.labelLoading ?? '',
+      error: panel.dataset.labelError ?? '',
+      retry: panel.dataset.labelRetry ?? '',
+      rateLimited: panel.dataset.labelRateLimited ?? '',
+      unavailable: panel.dataset.labelUnavailable ?? '',
+    };
+    const counterTemplate = panel.dataset.counter ?? '{used}';
+
+    const MAX_LENGTH = 600;
+    const TIMEOUT_MS = 25_000;
+    let lastQuestion = '';
+    let busy = false;
+
+    const scrollToEnd = () => {
+      if (log) log.scrollTop = log.scrollHeight;
+    };
+
+    const setBusy = (value: boolean) => {
+      busy = value;
+      if (input) input.disabled = value;
+      updateCounter();
+    };
+
+    const updateCounter = () => {
+      if (!input || !send) return;
+      const used = input.value.length;
+      if (counter) {
+        counter.textContent = counterTemplate.replace('{used}', String(used));
+        counter.classList.toggle('text-accent', used > MAX_LENGTH);
+        counter.classList.toggle('font-medium', used > MAX_LENGTH);
+      }
+      send.disabled = busy || used === 0 || used > MAX_LENGTH;
+    };
+
+    const hideSuggestions = () => {
+      suggestions?.remove();
+    };
+
+    const addMessage = (from: 'visitor' | 'assistant', text: string) => {
+      if (!log) return null;
+      const wrapper = document.createElement('div');
+      wrapper.className = from === 'visitor' ? 'flex flex-col items-end' : 'flex flex-col items-start';
+
+      const label = document.createElement('span');
+      label.className = 'sr-only';
+      label.textContent = from === 'visitor' ? labels.you : labels.assistant;
+
+      const bubble = document.createElement('p');
+      bubble.className =
+        from === 'visitor'
+          ? 'max-w-[85%] rounded-lg bg-ink px-3 py-2 text-sm leading-relaxed text-white'
+          : 'max-w-[85%] rounded-lg bg-surface px-3 py-2 text-sm leading-relaxed';
+      bubble.textContent = text;
+
+      wrapper.append(label, bubble);
+      log.append(wrapper);
+      scrollToEnd();
+      return wrapper;
+    };
+
+    const addLoading = () => {
+      if (!log) return null;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex flex-col items-start';
+      wrapper.dataset.loading = 'true';
+
+      const label = document.createElement('span');
+      label.className = 'sr-only';
+      label.textContent = `${labels.assistant}: ${labels.loading}`;
+
+      const bubble = document.createElement('p');
+      bubble.className =
+        'flex max-w-[85%] items-center gap-1 rounded-lg bg-surface px-3 py-2.5 text-sm leading-relaxed';
+      bubble.setAttribute('aria-hidden', 'true');
+      for (let index = 0; index < 3; index += 1) {
+        const dot = document.createElement('span');
+        dot.className = 'chat-dot h-1.5 w-1.5 rounded-full bg-ink/40';
+        bubble.append(dot);
+      }
+
+      wrapper.append(label, bubble);
+      log.append(wrapper);
+      scrollToEnd();
+      return wrapper;
+    };
+
+    const addFailure = (text: string, retry: boolean) => {
+      if (!log) return;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex flex-col items-start';
+
+      const label = document.createElement('span');
+      label.className = 'sr-only';
+      label.textContent = labels.assistant;
+
+      const bubble = document.createElement('div');
+      bubble.className =
+        'max-w-[85%] rounded-lg border border-accent/30 bg-accent/5 px-3 py-2 text-sm leading-relaxed';
+
+      const message = document.createElement('p');
+      message.textContent = text;
+      bubble.append(message);
+
+      if (retry) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className =
+          'mt-2 rounded-md border border-ink/20 px-2.5 py-1 text-xs font-medium transition-colors hover:border-ink/50';
+        button.textContent = labels.retry;
+        button.addEventListener('click', () => {
+          wrapper.remove();
+          void requestAnswer(lastQuestion);
+        });
+        bubble.append(button);
+      }
+
+      wrapper.append(label, bubble);
+      log.append(wrapper);
+      scrollToEnd();
+    };
+
+    const requestAnswer = async (question: string) => {
+      const loading = addLoading();
+      setBusy(true);
+
+      const finish = () => {
+        loading?.remove();
+        setBusy(false);
       };
 
-      toggle.addEventListener('click', () => setOpen(panel.hidden));
+      if (!endpoint()) {
+        finish();
+        addFailure(labels.unavailable, false);
+        return;
+      }
 
-      document.addEventListener('click', (event) => {
-        if (!panel.hidden && !chat.contains(event.target as Node)) setOpen(false);
-      });
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), TIMEOUT_MS);
 
-      chat.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && !panel.hidden) {
-          setOpen(false);
-          toggle.focus();
+      try {
+        const response = await fetch(endpoint(), {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ message: question, lang }),
+          signal: controller.signal,
+        });
+
+        if (response.status === 429) {
+          finish();
+          addFailure(labels.rateLimited, true);
+          return;
         }
+
+        if (!response.ok) throw new Error(`http_${response.status}`);
+
+        const data = (await response.json()) as { reply?: unknown };
+        const reply = typeof data.reply === 'string' ? data.reply.trim() : '';
+        if (!reply) throw new Error('empty_reply');
+
+        finish();
+        addMessage('assistant', reply);
+      } catch {
+        finish();
+        addFailure(labels.error, true);
+      } finally {
+        window.clearTimeout(timer);
+      }
+    };
+
+    const ask = (text: string) => {
+      if (busy) return;
+      const question = text.trim();
+      if (!question || question.length > MAX_LENGTH) return;
+
+      lastQuestion = question;
+      hideSuggestions();
+      addMessage('visitor', question);
+      if (input) {
+        input.value = '';
+        input.style.height = '';
+        updateCounter();
+      }
+      void requestAnswer(question);
+    };
+
+    const setOpen = (open: boolean) => {
+      panel.classList.toggle('hidden', !open);
+      panel.classList.toggle('flex', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute(
+        'aria-label',
+        (open ? panel.dataset.closeLabel : panel.dataset.openLabel) ?? '',
+      );
+
+      if (open) {
+        requestAnimationFrame(() => input?.focus());
+      }
+    };
+
+    const close = () => {
+      setOpen(false);
+      toggle.focus();
+    };
+
+    toggle.addEventListener('click', () => setOpen(panel.classList.contains('hidden')));
+    panel.querySelector('[data-chat-close]')?.addEventListener('click', close);
+
+    document.addEventListener('click', (event) => {
+      if (!panel.classList.contains('hidden') && !root.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    });
+
+    // O botão da seção #chatbot abre o mesmo painel.
+    document.querySelectorAll<HTMLElement>('[data-chat-open]').forEach((button) => {
+      button.addEventListener('click', (event) => {
+        // Sem isto, o clique sobe até o documento e o detector de "clique fora" fecha o painel na hora.
+        event.stopPropagation();
+        setOpen(true);
       });
-    }
+    });
+
+    panel.querySelectorAll<HTMLButtonElement>('[data-suggestion]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (!input) return;
+        input.value = button.dataset.suggestion ?? '';
+        updateCounter();
+        input.focus();
+      });
+    });
+
+    form?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      ask(input?.value ?? '');
+    });
+
+    input?.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+      event.preventDefault();
+      ask(input.value);
+    });
+
+    input?.addEventListener('input', () => {
+      input.style.height = 'auto';
+      input.style.height = `${Math.min(input.scrollHeight, 96)}px`;
+      updateCounter();
+    });
+
+    // Esc fecha e devolve o foco; Tab fica preso no painel enquanto ele está aberto.
+    panel.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        close();
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+
+      const focusable = Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled])',
+        ),
+      ).filter((element) => element.offsetParent !== null);
+
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    updateCounter();
   }
 </script>
+
+<style>
+  .chat-dot {
+    animation: chat-pulse 1s ease-in-out infinite;
+  }
+
+  .chat-dot:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .chat-dot:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  @keyframes chat-pulse {
+    0%,
+    100% {
+      opacity: 0.35;
+      transform: translateY(0);
+    }
+    50% {
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chat-dot {
+      animation: none;
+      opacity: 0.6;
+    }
+  }
+</style>

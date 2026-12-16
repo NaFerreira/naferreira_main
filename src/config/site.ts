@@ -15,3 +15,13 @@ export const contact = {
 
 export const whatsappHref = (message: string) =>
   `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(message)}`;
+
+/**
+ * Endpoint do Worker de chat (Cloudflare).
+ * Se ficar vazio, o painel avisa que o assistente está em aperfeiçoamento e
+ * oferece o WhatsApp.
+ */
+export const chatEndpoint = 'https://naferreira-chat.naferreira-chat.workers.dev/chat';
+
+/** Mesmo Worker, rota que devolve o país do visitante (BR, PT, US...). */
+export const geoEndpoint = chatEndpoint ? chatEndpoint.replace(/\/chat$/, '/geo') : '';

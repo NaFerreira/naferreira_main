@@ -28,6 +28,7 @@ const navLink = 'py-2 text-sm text-ink/80 transition-colors hover:text-accent';
       <a href={link('/#inicio')} class={navLink}>{copy.nav.inicio}</a>
       <a href={link('/#servicos')} class={navLink}>{copy.nav.servicos}</a>
       <a href={link('/#portfolio')} class={navLink}>{copy.nav.portfolio}</a>
+      <a href={link('/#chatbot')} class={navLink}>{copy.nav.chatbot}</a>
       <a
         href={wa}
         target="_blank"
@@ -43,6 +44,7 @@ const navLink = 'py-2 text-sm text-ink/80 transition-colors hover:text-accent';
         <a
           href={link('/')}
           data-keep-hash
+          data-lang-choice="pt"
           hreflang="pt-BR"
           lang="pt-BR"
           aria-label="Português"
@@ -56,6 +58,7 @@ const navLink = 'py-2 text-sm text-ink/80 transition-colors hover:text-accent';
         <a
           href={link('/en/')}
           data-keep-hash
+          data-lang-choice="en"
           hreflang="en"
           lang="en"
           aria-label="English"
@@ -85,6 +88,7 @@ const navLink = 'py-2 text-sm text-ink/80 transition-colors hover:text-accent';
           <a href={link('/#inicio')} class:list={[navLink, 'block rounded-md px-3 hover:bg-surface']}>{copy.nav.inicio}</a>
           <a href={link('/#servicos')} class:list={[navLink, 'block rounded-md px-3 hover:bg-surface']}>{copy.nav.servicos}</a>
           <a href={link('/#portfolio')} class:list={[navLink, 'block rounded-md px-3 hover:bg-surface']}>{copy.nav.portfolio}</a>
+          <a href={link('/#chatbot')} class:list={[navLink, 'block rounded-md px-3 hover:bg-surface']}>{copy.nav.chatbot}</a>
           <a
             href={wa}
             target="_blank"
@@ -103,6 +107,17 @@ const navLink = 'py-2 text-sm text-ink/80 transition-colors hover:text-accent';
   document.querySelectorAll<HTMLAnchorElement>('[data-keep-hash]').forEach((element) => {
     element.addEventListener('click', () => {
       if (location.hash.length > 1) element.href = element.href.split('#')[0] + location.hash;
+    });
+  });
+
+  // Clicar na bandeira grava a escolha manual: a região não sobrescreve mais.
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-choice]').forEach((element) => {
+    element.addEventListener('click', () => {
+      try {
+        localStorage.setItem('naferreira-lang', element.dataset.langChoice ?? '');
+      } catch {
+        // Sem armazenamento: segue o link normalmente.
+      }
     });
   });
 

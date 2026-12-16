@@ -1,0 +1,3 @@
+# Copie para .dev.vars e substitua o valor pela chave do Google AI Studio.
+# O arquivo .dev.vars fica fora do Git.
+GEMINI_API_KEY=SUBSTITUA_PELA_SUA_CHAVE

@@ -160,7 +160,15 @@ O contador expira em 60 s e não identifica pessoa.
 |---|---|---|
 | API do Google Gemini | Obrigatória | O worker responde 502 e o painel mostra indisponibilidade |
 | Cloudflare Workers | Obrigatória | O chatbot fica sem backend e o painel fica oculto |
-| Armazenamento de chave-valor do Cloudflare | Obrigatória | O limite por origem deixa de funcionar e o worker precisa recusar chamadas |
+| Rate Limiting binding do Cloudflare | Obrigatória | O limite por origem fica inativo e o worker precisa recusar chamadas |
+
+> **Decisão (16/12/2026):** trocado o KV pelo binding nativo de Rate Limiting do Worker. O KV gratuito limita a 1.000 escritas por dia (uma por pergunta), enquanto o binding aplica 10 requisições/60 s por IP sem quota, sem namespace e sem custo. O worker usa `env.CHAT_RATE_LIMITER.limit({ key })` com a chave `CF-Connecting-IP`; o limite é aproximado e vale por localização da Cloudflare, o que é suficiente contra uso repetido.
+
+> **Decisão (16/12/2026):** adicionadas duas rotas/etapas no mesmo Worker:
+> - `GET /geo` devolve `{ country }` com base em `request.cf.country` (ISO 3166-1 alfa-2), CORS restrito às origens liberadas. User-agents de bots/crawlers e países desconhecidos (`XX`, `T1`) recebem `{ country: null }` para evitar redirecionar indexadores. O cliente (script no `<head>`) redireciona BR/PT para `/` e o resto para `/en/`, salvo quando há escolha manual da bandeira (`localStorage.naferreira-lang`); a checagem é feita uma vez por sessão de aba (`sessionStorage.naferreira-geo`).
+> - Antes do Gemini, `matchFaq(message, lang)` compara a pergunta normalizada (minúsculas, sem acento/pontuação) com radicais/palavras-chave de cada item do FAQ. Se bater, responde com o texto fixo do FAQ (`source: 'faq'`), sem chamar o Gemini; a resposta continua sujeita ao limite de 10 req/min. Perguntas sem correspondência seguem para o Gemini.
+
+> **Decisão (16/12/2026):** a Interactions API do Gemini não usa cabeçalho `Api-Revision` (a doc oficial não o lista; na prática ele travava a chamada). O Worker envia `store: false` e timeout de 20 s. Quando o Gemini responde 429 (cota diária do plano grátis: 20 req/dia no `gemini-4-hydrogen`), o Worker devolve 200 com a mensagem de fallback + WhatsApp em vez de erro.
 | Conteúdo do FAQ | Obrigatória | O modelo responde sem a base combinada e aumenta o transbordo |
 
 ---
