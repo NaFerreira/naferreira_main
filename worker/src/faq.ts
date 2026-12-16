@@ -29,16 +29,10 @@ export const faq: Record<Lang, FaqItem[]> = {
       keywords: ['quem e voce', 'seu nome', 'qual seu nome', 'paragon', 'o que voce e'],
     },
     {
-      question: 'Quais tecnologias você usa?',
-      answer:
-        'Astro, Tailwind CSS, HTML5, CSS3 e JavaScript. Os primeiros projetos foram feitos à mão em HTML e CSS.',
-      keywords: ['tecnolog', 'stack', 'astro', 'tailwind'],
-    },
-    {
-      question: 'Quais ferramentas você usa?',
+      question: 'Quais tecnologias e ferramentas você usa?',
       answer:
         'Depende. Para landing pages básicas utilizamos Astro e Tailwind CSS; se precisar de JavaScript, utilizamos React. Para chatbot, utilizamos a API do Google Gemini e o servidor da Cloudflare. Para outros tipos de aplicação, depende da necessidade.',
-      keywords: ['ferramenta', 'react', 'gemini', 'cloudflare', 'api do google'],
+      keywords: ['tecnolog', 'ferramenta', 'stack', 'astro', 'tailwind', 'react', 'gemini', 'cloudflare', 'api do google'],
     },
     {
       question: 'O site funciona bem no celular?',
@@ -101,16 +95,10 @@ export const faq: Record<Lang, FaqItem[]> = {
       keywords: ['who are you', 'your name', 'paragon', 'what are you'],
     },
     {
-      question: 'Which technologies do you use?',
-      answer:
-        'Astro, Tailwind CSS, HTML5, CSS3 and JavaScript. The earliest projects were hand-written in HTML and CSS.',
-      keywords: ['technolog', 'stack', 'astro', 'tailwind'],
-    },
-    {
-      question: 'Which tools do you use?',
+      question: 'Which technologies and tools do you use?',
       answer:
         'It depends. For basic landing pages we use Astro and Tailwind CSS; when JavaScript is needed, we use React. For the chatbot, we use the Google Gemini API and the Cloudflare server. For other kinds of applications, it depends on the need.',
-      keywords: ['tool', 'react', 'gemini', 'cloudflare', 'google api'],
+      keywords: ['technolog', 'tool', 'stack', 'astro', 'tailwind', 'react', 'gemini', 'cloudflare', 'google api'],
     },
     {
       question: 'Does the site work on a phone?',
