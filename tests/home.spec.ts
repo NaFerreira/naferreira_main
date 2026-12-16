@@ -273,6 +273,22 @@ test.describe('chat do site', () => {
     await expect(page.locator('[data-chat-log]')).toContainText('Quais tecnologias você usa?');
     await expect(input).toHaveValue('');
     await expect(page.locator('[data-chat-suggestions]')).toBeVisible();
+
+    // A pergunta usada fica marcada e as sugestões aparecem lado a lado.
+    const used = page.locator('[data-chat-suggestions] [data-suggestion="Quais tecnologias você usa?"]');
+    await expect(used).toHaveAttribute('data-used', 'true');
+    const untouched = page.locator('[data-chat-suggestions] [data-suggestion="Quanto custa um site?"]');
+    await expect(untouched).not.toHaveAttribute('data-used', 'true');
+    const columns = await page
+      .locator('[data-chat-suggestions] ul')
+      .evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length);
+    expect(columns).toBe(2);
+    const usedBackground = await used.evaluate((element) => getComputedStyle(element).backgroundColor);
+    const untouchedBackground = await untouched.evaluate(
+      (element) => getComputedStyle(element).backgroundColor,
+    );
+    expect(usedBackground).not.toBe(untouchedBackground);
+
     expect(requests).toEqual([{ message: 'Quais tecnologias você usa?', lang: 'pt-BR' }]);
   });
 
@@ -345,7 +361,37 @@ test.describe('chat do site', () => {
     await expect(again).toHaveCount(0);
   });
 
-  test('resposta que cita WhatsApp ganha um botão para o número do Natan', async ({ page }) => {
+  test('resposta que cita WhatsApp ganha um botão quando a pessoa pede contato', async ({ page }) => {
+    await page.route('https://chat.test/chat', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          reply: 'Você fala direto comigo pelo WhatsApp ou pelo e-mail naferreira.dev@gmail.com.',
+          lang: 'pt-BR',
+        }),
+      }),
+    );
+
+    await page.goto('./');
+    await page.locator('[data-chat-toggle]').click();
+    await page.locator('#chat-panel').evaluate((panel) => {
+      (panel as HTMLElement).dataset.endpoint = 'https://chat.test/chat';
+    });
+
+    await page.locator('[data-chat-input]').fill('Como funciona o atendimento?');
+    await page.locator('[data-chat-send]').click();
+
+    const cta = page.locator('#chat-panel').getByRole('link', { name: 'Falar no WhatsApp' });
+    await expect(cta).toBeVisible();
+    await expect(cta).toHaveAttribute('href', /^https:\/\/wa\.me\/5517988362839/);
+    await expect(cta).toHaveAttribute('target', '_blank');
+    await expect(cta).toHaveAttribute('rel', /noopener/);
+    await expect(cta).toHaveAttribute('rel', /noreferrer/);
+    await expect(cta).toHaveCount(1);
+  });
+
+  test('resposta que cita WhatsApp sem pedido de contato não mostra o botão', async ({ page }) => {
     await page.route('https://chat.test/chat', (route) =>
       route.fulfill({
         status: 200,
@@ -366,13 +412,8 @@ test.describe('chat do site', () => {
     await page.locator('[data-chat-input]').fill('Quanto custa um site?');
     await page.locator('[data-chat-send]').click();
 
-    const cta = page.locator('#chat-panel').getByRole('link', { name: 'Falar no WhatsApp' });
-    await expect(cta).toBeVisible();
-    await expect(cta).toHaveAttribute('href', /^https:\/\/wa\.me\/5517988362839/);
-    await expect(cta).toHaveAttribute('target', '_blank');
-    await expect(cta).toHaveAttribute('rel', /noopener/);
-    await expect(cta).toHaveAttribute('rel', /noreferrer/);
-    await expect(cta).toHaveCount(1);
+    await expect(page.locator('[data-chat-log]')).toContainText('O valor depende do escopo.');
+    await expect(page.locator('#chat-panel').getByRole('link', { name: 'Falar no WhatsApp' })).toHaveCount(0);
   });
 
   test('sem endpoint publicado avisa e oferece o WhatsApp', async ({ page }) => {
@@ -384,7 +425,7 @@ test.describe('chat do site', () => {
       (panel as HTMLElement).dataset.endpoint = '';
     });
 
-    await page.locator('[data-chat-input]').fill('Quanto custa um site?');
+    await page.locator('[data-chat-input]').fill('Qual é o contato pelo WhatsApp?');
     await page.keyboard.press('Enter');
 
     const panel = page.locator('#chat-panel');

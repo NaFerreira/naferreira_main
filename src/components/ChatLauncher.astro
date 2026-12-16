@@ -70,13 +70,13 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
         <p class="text-[0.7rem] font-medium uppercase tracking-[0.12em] text-muted">
           {copy.chat.suggestionsLabel}
         </p>
-        <ul class="mt-2 flex flex-wrap gap-2">
+        <ul class="mt-2 grid grid-cols-2 gap-1.5">
           {copy.chat.suggestions.map((question) => (
-            <li>
+            <li class="min-w-0">
               <button
                 type="button"
                 data-suggestion={question}
-                class="rounded-full border border-ink/15 px-3 py-1.5 text-left text-xs text-ink/80 transition-colors hover:border-ink/40 hover:text-ink"
+                class="h-full w-full rounded-lg border border-ink/15 px-2.5 py-1.5 text-left text-xs leading-snug text-ink/80 transition-colors hover:border-ink/40 hover:text-ink data-[used=true]:border-accent/50 data-[used=true]:bg-accent/10 data-[used=true]:text-accent"
               >
                 {question}
               </button>
@@ -243,9 +243,15 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
       else offerFaqAgain();
     };
 
-    /** Resposta que cita WhatsApp ganha um botão que abre a conversa direto. */
-    const createWhatsAppCta = (text: string) => {
-      if (!waUrl || !/whatsapp/i.test(text)) return null;
+    /** Pergunta que pede contato (WhatsApp, e-mail, telefone etc.). */
+    const asksForContact = (question: string) =>
+      /\b(whats\s*app|whatsapp|zap|contato|contact|e-?mail|telefone|phone|n[uú]mero|number|atendimento|conversation|conversar|falar|chamar|talk|reach|touch)\b/i.test(
+        question,
+      );
+
+    /** Só aparece quando a pessoa pede contato e a resposta cita WhatsApp. */
+    const createWhatsAppCta = (question: string, text: string) => {
+      if (!waUrl || !asksForContact(question) || !/whatsapp/i.test(text)) return null;
       const link = document.createElement('a');
       link.href = waUrl;
       link.target = '_blank';
@@ -260,7 +266,7 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
       return link;
     };
 
-    const addMessage = (from: 'visitor' | 'assistant', text: string) => {
+    const addMessage = (from: 'visitor' | 'assistant', text: string, question = '') => {
       if (!log) return null;
       const wrapper = document.createElement('div');
       wrapper.className = from === 'visitor' ? 'flex flex-col items-end' : 'flex flex-col items-start';
@@ -278,7 +284,7 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
 
       wrapper.append(label, bubble);
       if (from === 'assistant') {
-        const cta = createWhatsAppCta(text);
+        const cta = createWhatsAppCta(question, text);
         if (cta) wrapper.append(cta);
       }
       log.append(wrapper);
@@ -312,7 +318,7 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
       return wrapper;
     };
 
-    const addFailure = (text: string, retry: boolean) => {
+    const addFailure = (text: string, retry: boolean, question: string) => {
       if (!log) return;
       const wrapper = document.createElement('div');
       wrapper.className = 'flex flex-col items-start';
@@ -342,7 +348,7 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
         bubble.append(button);
       }
 
-      const cta = createWhatsAppCta(text);
+      const cta = createWhatsAppCta(question, text);
       if (cta) bubble.append(cta);
 
       wrapper.append(label, bubble);
@@ -361,7 +367,7 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
 
       if (!endpoint()) {
         finish();
-        addFailure(labels.unavailable, false);
+        addFailure(labels.unavailable, false, question);
         return;
       }
 
@@ -378,7 +384,7 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
 
         if (response.status === 429) {
           finish();
-          addFailure(labels.rateLimited, true);
+          addFailure(labels.rateLimited, true, question);
           return;
         }
 
@@ -389,11 +395,11 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
         if (!reply) throw new Error('empty_reply');
 
         finish();
-        addMessage('assistant', reply);
+        addMessage('assistant', reply, question);
         afterAnswer(viaSuggestion);
       } catch {
         finish();
-        addFailure(labels.error, true);
+        addFailure(labels.error, true, question);
       } finally {
         window.clearTimeout(timer);
       }
@@ -405,7 +411,12 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
       if (!question || question.length > MAX_LENGTH) return;
 
       const viaSuggestion = clickedSuggestion !== '' && clickedSuggestion === question;
-      if (viaSuggestion) chosenSuggestions.add(question);
+      if (viaSuggestion) {
+        chosenSuggestions.add(question);
+        suggestionButtons
+          .find((button) => button.dataset.suggestion === question)
+          ?.setAttribute('data-used', 'true');
+      }
       clickedSuggestion = '';
 
       lastQuestion = question;
