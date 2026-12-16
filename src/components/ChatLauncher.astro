@@ -27,6 +27,8 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
     data-label-retry={copy.chat.retry}
     data-label-rate-limited={copy.chat.rateLimited}
     data-label-unavailable={copy.chat.unavailable}
+    data-label-wa-cta={copy.chat.whatsappCta}
+    data-wa={wa}
     data-counter={copy.chat.counter}
     data-open-label={copy.chat.open}
     data-close-label={copy.chat.close}
@@ -161,7 +163,9 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
       retry: panel.dataset.labelRetry ?? '',
       rateLimited: panel.dataset.labelRateLimited ?? '',
       unavailable: panel.dataset.labelUnavailable ?? '',
+      waCta: panel.dataset.labelWaCta ?? '',
     };
+    const waUrl = panel.dataset.wa ?? '';
     const counterTemplate = panel.dataset.counter ?? '{used}';
 
     const MAX_LENGTH = 600;
@@ -194,6 +198,23 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
       suggestions?.remove();
     };
 
+    /** Resposta que cita WhatsApp ganha um botão que abre a conversa direto. */
+    const createWhatsAppCta = (text: string) => {
+      if (!waUrl || !/whatsapp/i.test(text)) return null;
+      const link = document.createElement('a');
+      link.href = waUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.className =
+        'mt-2 inline-flex items-center gap-1 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-90';
+      link.textContent = labels.waCta;
+      const arrow = document.createElement('span');
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '↗';
+      link.append(arrow);
+      return link;
+    };
+
     const addMessage = (from: 'visitor' | 'assistant', text: string) => {
       if (!log) return null;
       const wrapper = document.createElement('div');
@@ -211,6 +232,10 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
       bubble.textContent = text;
 
       wrapper.append(label, bubble);
+      if (from === 'assistant') {
+        const cta = createWhatsAppCta(text);
+        if (cta) wrapper.append(cta);
+      }
       log.append(wrapper);
       scrollToEnd();
       return wrapper;
@@ -271,6 +296,9 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
         });
         bubble.append(button);
       }
+
+      const cta = createWhatsAppCta(text);
+      if (cta) bubble.append(cta);
 
       wrapper.append(label, bubble);
       log.append(wrapper);

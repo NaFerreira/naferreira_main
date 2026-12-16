@@ -276,6 +276,36 @@ test.describe('chat do site', () => {
     expect(requests).toEqual([{ message: 'Quais tecnologias você usa?', lang: 'pt-BR' }]);
   });
 
+  test('resposta que cita WhatsApp ganha um botão para o número do Natan', async ({ page }) => {
+    await page.route('https://chat.test/chat', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          reply: 'O valor depende do escopo. Fala comigo no WhatsApp que eu passo o orçamento.',
+          lang: 'pt-BR',
+        }),
+      }),
+    );
+
+    await page.goto('./');
+    await page.locator('[data-chat-toggle]').click();
+    await page.locator('#chat-panel').evaluate((panel) => {
+      (panel as HTMLElement).dataset.endpoint = 'https://chat.test/chat';
+    });
+
+    await page.locator('[data-chat-input]').fill('Quanto custa um site?');
+    await page.locator('[data-chat-send]').click();
+
+    const cta = page.locator('#chat-panel').getByRole('link', { name: 'Falar no WhatsApp' });
+    await expect(cta).toBeVisible();
+    await expect(cta).toHaveAttribute('href', /^https:\/\/wa\.me\/5517988362839/);
+    await expect(cta).toHaveAttribute('target', '_blank');
+    await expect(cta).toHaveAttribute('rel', /noopener/);
+    await expect(cta).toHaveAttribute('rel', /noreferrer/);
+    await expect(cta).toHaveCount(1);
+  });
+
   test('sem endpoint publicado avisa e oferece o WhatsApp', async ({ page }) => {
     await page.goto('./');
     await page.locator('[data-chat-toggle]').click();
@@ -290,7 +320,9 @@ test.describe('chat do site', () => {
 
     const panel = page.locator('#chat-panel');
     await expect(panel).toContainText('O assistente está em aperfeiçoamento.');
-    await expect(panel.getByRole('link', { name: /WhatsApp/ })).toBeVisible();
+    const cta = panel.getByRole('link', { name: 'Falar no WhatsApp' });
+    await expect(cta).toBeVisible();
+    await expect(cta).toHaveAttribute('href', /^https:\/\/wa\.me\/5517988362839/);
   });
 
   test('limite de uso mostra aviso e botão de tentar de novo', async ({ page }) => {

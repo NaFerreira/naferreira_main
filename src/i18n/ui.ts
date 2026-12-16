@@ -87,6 +87,7 @@ export const languages = {
       rateLimited: 'Muitas perguntas em pouco tempo. Aguarde um minuto.',
       unavailable: 'O assistente está em aperfeiçoamento. Fale comigo no WhatsApp.',
       whatsapp: 'Prefere falar direto? WhatsApp',
+      whatsappCta: 'Falar no WhatsApp',
     },
     chatbot: {
       eyebrow: 'Chatbot',
@@ -189,6 +190,7 @@ export const languages = {
       rateLimited: 'Too many questions in a short time. Wait a minute.',
       unavailable: 'The assistant is still being improved. Message me on WhatsApp.',
       whatsapp: 'Prefer to talk directly? WhatsApp',
+      whatsappCta: 'Chat on WhatsApp',
     },
     chatbot: {
       eyebrow: 'Chatbot',
