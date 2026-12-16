@@ -87,6 +87,20 @@ test.describe('página em português', () => {
     }
   });
 
+  test('rodapé traz o perfil no Workana em nova aba', async ({ page }) => {
+    await page.goto('./');
+
+    const link = page.locator('footer').getByRole('link', { name: 'Workana', exact: true });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute(
+      'href',
+      'https://www.workana.com/freelancer/147fec7856ff7e9a70fc7f3f2cc11895',
+    );
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', /noopener/);
+    await expect(link).toHaveAttribute('rel', /noreferrer/);
+  });
+
   test('atalho de conteúdo é o primeiro foco', async ({ page }) => {
     await page.goto('./');
     await page.keyboard.press('Tab');
@@ -133,6 +147,10 @@ test.describe('versão em inglês', () => {
     await expect(page.locator('link[hreflang="pt-BR"]')).toHaveAttribute('href', /naferreira_main\/$/);
     await expect(page.locator('#chatbot')).toContainText('Cloudflare Workers');
     await expect(page.locator('#chatbot').getByRole('link', { name: /See the PageSpeed report/ })).toBeVisible();
+    await expect(page.locator('footer').getByRole('link', { name: 'Workana', exact: true })).toHaveAttribute(
+      'href',
+      'https://www.workana.com/freelancer/147fec7856ff7e9a70fc7f3f2cc11895',
+    );
 
     expect(problems).toEqual([]);
   });
@@ -486,7 +504,8 @@ test.describe('chat do site', () => {
     await expect(report).toHaveAttribute('rel', /noopener/);
     await expect(report).toHaveAttribute('rel', /noreferrer/);
 
-    await expect(section).toContainText('100 em Desempenho, Acessibilidade, Práticas recomendadas e SEO (desktop).');
+    await expect(section).toContainText('Desktop · 03/12/2026');
+    await expect(section).toContainText('100 em Desempenho, Acessibilidade, Práticas recomendadas e SEO.');
     await expect(section).toContainText('Chat e detecção de idioma rodam em Cloudflare Workers. IA com Google Gemini.');
 
     const image = section.getByRole('img', { name: /PageSpeed Insights do Ramos Country/ });

@@ -10,7 +10,7 @@ export const link = (path: string) => `${base.replace(/\/$/, '')}${path}`;
 export const contact = {
   whatsapp: '5517988362839',
   email: 'naferreira.dev@gmail.com',
-  workana: '', // PLACEHOLDER: URL do perfil, vazio esconde o botão
+  workana: 'https://www.workana.com/freelancer/147fec7856ff7e9a70fc7f3f2cc11895',
 };
 
 export const whatsappHref = (message: string) =>

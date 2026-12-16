@@ -105,8 +105,9 @@ export const languages = {
       proof: {
         label: 'Resultado real',
         project: 'Ramos Country no PageSpeed Insights',
-        alt: 'PageSpeed Insights do Ramos Country: 100 em desempenho, acessibilidade, práticas recomendadas e SEO no desktop.',
-        score: '100 em Desempenho, Acessibilidade, Práticas recomendadas e SEO (desktop).',
+        meta: 'Desktop · 03/12/2026',
+        alt: 'PageSpeed Insights do Ramos Country (desktop, 03/12/2026): 100 em desempenho, acessibilidade, práticas recomendadas e SEO.',
+        score: '100 em Desempenho, Acessibilidade, Práticas recomendadas e SEO.',
         link: 'Ver relatório do PageSpeed',
         stack: 'Chat e detecção de idioma rodam em Cloudflare Workers. IA com Google Gemini.',
       },
@@ -219,8 +220,9 @@ export const languages = {
       proof: {
         label: 'Real result',
         project: 'Ramos Country on PageSpeed Insights',
-        alt: 'Ramos Country PageSpeed Insights: 100 in performance, accessibility, best practices and SEO on desktop.',
-        score: '100 in Performance, Accessibility, Best Practices and SEO (desktop).',
+        meta: 'Desktop · Dec 3, 2026',
+        alt: 'Ramos Country PageSpeed Insights (desktop, Dec 3, 2026): 100 in performance, accessibility, best practices and SEO.',
+        score: '100 in Performance, Accessibility, Best Practices and SEO.',
         link: 'See the PageSpeed report',
         stack: 'Chat and language detection run on Cloudflare Workers. AI with Google Gemini.',
       },
