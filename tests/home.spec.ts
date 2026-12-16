@@ -220,6 +220,8 @@ test.describe('chat do site', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await expect(toggle).toHaveAccessibleName('Fechar o chat');
     await expect(panel.getByRole('button', { name: 'Quanto custa um site?' })).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Onde o site fica hospedado?' })).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Quem é você?' })).toBeVisible();
 
     const link = panel.getByRole('link', { name: /WhatsApp/ });
     await expect(link).toHaveAttribute('href', /^https:\/\/wa\.me\//);
@@ -309,6 +311,8 @@ test.describe('chat do site', () => {
       'Quanto custa um site?',
       'Quais tecnologias você usa?',
       'O site funciona no celular?',
+      'Onde o site fica hospedado?',
+      'Quem é você?',
     ];
 
     for (let index = 0; index < questions.length; index += 1) {
@@ -330,7 +334,7 @@ test.describe('chat do site', () => {
     // Com todas escolhidas, nem a pergunta manual oferece o FAQ.
     await page.locator('[data-chat-input]').fill('Você atende fora de Barretos?');
     await page.locator('[data-chat-send]').click();
-    await expect(log.locator('p').filter({ hasText: 'Resposta simulada.' })).toHaveCount(4);
+    await expect(log.locator('p').filter({ hasText: 'Resposta simulada.' })).toHaveCount(questions.length + 1);
     await expect(page.getByRole('button', { name: 'Gostaria de ver o FAQ novamente?' })).toHaveCount(0);
     await expect(suggestions).toBeHidden();
   });

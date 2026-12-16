@@ -71,7 +71,7 @@ export const faq: Record<Lang, FaqItem[]> = {
     {
       question: 'Onde fica hospedado o site?',
       answer:
-        'O site fica hospedado na Cloudflare ou no GitHub Pages e é direcionado para o domínio que você tiver. No Brasil, o mais comum é o Registro.br: você faz a conta e paga o domínio, e eu direciono o site para você. Fora do Brasil, você contrata o serviço de domínio de sua preferência e eu entrego os IPs e o CNAME para você configurar.',
+        'O site fica hospedado na Cloudflare ou no GitHub Pages e é direcionado para o domínio que você tiver. No Brasil, o mais comum é o Registro.br: você faz a conta e paga o domínio, e o Natan direciona o site para você. Fora do Brasil, você contrata o serviço de domínio de sua preferência e o Natan entrega os IPs e o CNAME para você configurar.',
       keywords: ['hospeda', 'dominio', 'registrobr', 'registro br', 'onde fica o site', 'github pages', 'cname'],
     },
     {
@@ -137,7 +137,7 @@ export const faq: Record<Lang, FaqItem[]> = {
     {
       question: 'Where is the site hosted?',
       answer:
-        'The site is hosted on Cloudflare or GitHub Pages and is pointed to the domain you already have. In Brazil, the most common registrar is Registro.br: you create the account and pay for the domain, and I point the site to it. Outside Brazil, you choose your own domain provider and I hand over the IPs and CNAME so you can configure them.',
+        'The site is hosted on Cloudflare or GitHub Pages and is pointed to the domain you already have. In Brazil, the most common registrar is Registro.br: you create the account and pay for the domain, and Natan points the site to it. Outside Brazil, you choose your own domain provider and Natan hands over the IPs and CNAME so you can configure them.',
       keywords: ['hosted', 'hosting', 'domain', 'registrobr', 'registro br', 'where is the site', 'github pages', 'cname'],
     },
     {
