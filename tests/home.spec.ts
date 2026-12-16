@@ -272,8 +272,77 @@ test.describe('chat do site', () => {
     await expect(page.locator('[data-chat-log]')).toContainText('Resposta simulada do assistente.');
     await expect(page.locator('[data-chat-log]')).toContainText('Quais tecnologias você usa?');
     await expect(input).toHaveValue('');
-    await expect(page.locator('[data-chat-suggestions]')).toHaveCount(0);
+    await expect(page.locator('[data-chat-suggestions]')).toBeVisible();
     expect(requests).toEqual([{ message: 'Quais tecnologias você usa?', lang: 'pt-BR' }]);
+  });
+
+  test('as sugestões voltam depois de cada resposta e somem ao escolher todas', async ({ page }) => {
+    await page.route('https://chat.test/chat', (route) =>
+      route.fulfill({ json: { reply: 'Resposta simulada.', lang: 'pt-BR' } }),
+    );
+
+    await page.goto('./');
+    await page.locator('[data-chat-toggle]').click();
+    await page.locator('#chat-panel').evaluate((panel) => {
+      (panel as HTMLElement).dataset.endpoint = 'https://chat.test/chat';
+    });
+
+    const log = page.locator('[data-chat-log]');
+    const suggestions = page.locator('[data-chat-suggestions]');
+    const questions = [
+      'Quanto custa um site?',
+      'Quais tecnologias você usa?',
+      'O site funciona no celular?',
+    ];
+
+    for (let index = 0; index < questions.length; index += 1) {
+      await page.getByRole('button', { name: questions[index] }).click();
+      await page.locator('[data-chat-send]').click();
+      await expect(log.locator('p').filter({ hasText: 'Resposta simulada.' })).toHaveCount(index + 1);
+
+      if (index < questions.length - 1) {
+        await expect(suggestions).toBeVisible();
+        const isLast = await log.evaluate(
+          (element) => element.lastElementChild?.hasAttribute('data-chat-suggestions') ?? false,
+        );
+        expect(isLast).toBe(true);
+      } else {
+        await expect(suggestions).toBeHidden();
+      }
+    }
+
+    // Com todas escolhidas, nem a pergunta manual oferece o FAQ.
+    await page.locator('[data-chat-input]').fill('Você atende fora de Barretos?');
+    await page.locator('[data-chat-send]').click();
+    await expect(log.locator('p').filter({ hasText: 'Resposta simulada.' })).toHaveCount(4);
+    await expect(page.getByRole('button', { name: 'Gostaria de ver o FAQ novamente?' })).toHaveCount(0);
+    await expect(suggestions).toBeHidden();
+  });
+
+  test('pergunta digitada manualmente oferece "Gostaria de ver o FAQ novamente?"', async ({ page }) => {
+    await page.route('https://chat.test/chat', (route) =>
+      route.fulfill({ json: { reply: 'Resposta manual.', lang: 'pt-BR' } }),
+    );
+
+    await page.goto('./');
+    await page.locator('[data-chat-toggle]').click();
+    await page.locator('#chat-panel').evaluate((panel) => {
+      (panel as HTMLElement).dataset.endpoint = 'https://chat.test/chat';
+    });
+
+    const log = page.locator('[data-chat-log]');
+    const suggestions = page.locator('[data-chat-suggestions]');
+    await page.locator('[data-chat-input]').fill('Você atende fora de Barretos?');
+    await page.locator('[data-chat-send]').click();
+
+    await expect(log).toContainText('Resposta manual.');
+    const again = page.getByRole('button', { name: 'Gostaria de ver o FAQ novamente?' });
+    await expect(again).toBeVisible();
+    await expect(suggestions).toBeHidden();
+
+    await again.click();
+    await expect(suggestions).toBeVisible();
+    await expect(again).toHaveCount(0);
   });
 
   test('resposta que cita WhatsApp ganha um botão para o número do Natan', async ({ page }) => {

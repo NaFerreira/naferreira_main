@@ -88,6 +88,7 @@ export const languages = {
       unavailable: 'O assistente está em aperfeiçoamento. Fale comigo no WhatsApp.',
       whatsapp: 'Prefere falar direto? WhatsApp',
       whatsappCta: 'Falar no WhatsApp',
+      faqAgain: 'Gostaria de ver o FAQ novamente?',
     },
     chatbot: {
       eyebrow: 'Chatbot',
@@ -191,6 +192,7 @@ export const languages = {
       unavailable: 'The assistant is still being improved. Message me on WhatsApp.',
       whatsapp: 'Prefer to talk directly? WhatsApp',
       whatsappCta: 'Chat on WhatsApp',
+      faqAgain: 'Would you like to see the FAQ again?',
     },
     chatbot: {
       eyebrow: 'Chatbot',

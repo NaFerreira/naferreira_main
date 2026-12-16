@@ -28,6 +28,7 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
     data-label-rate-limited={copy.chat.rateLimited}
     data-label-unavailable={copy.chat.unavailable}
     data-label-wa-cta={copy.chat.whatsappCta}
+    data-label-faq-again={copy.chat.faqAgain}
     data-wa={wa}
     data-counter={copy.chat.counter}
     data-open-label={copy.chat.open}
@@ -164,6 +165,7 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
       rateLimited: panel.dataset.labelRateLimited ?? '',
       unavailable: panel.dataset.labelUnavailable ?? '',
       waCta: panel.dataset.labelWaCta ?? '',
+      faqAgain: panel.dataset.labelFaqAgain ?? '',
     };
     const waUrl = panel.dataset.wa ?? '';
     const counterTemplate = panel.dataset.counter ?? '{used}';
@@ -171,7 +173,12 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
     const MAX_LENGTH = 600;
     const TIMEOUT_MS = 25_000;
     let lastQuestion = '';
+    let lastViaSuggestion = false;
     let busy = false;
+    let clickedSuggestion = '';
+
+    const suggestionButtons = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-suggestion]'));
+    const chosenSuggestions = new Set<string>();
 
     const scrollToEnd = () => {
       if (log) log.scrollTop = log.scrollHeight;
@@ -194,8 +201,46 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
       send.disabled = busy || used === 0 || used > MAX_LENGTH;
     };
 
+    const removeFaqAgain = () => {
+      panel.querySelector('[data-faq-again]')?.remove();
+    };
+
     const hideSuggestions = () => {
-      suggestions?.remove();
+      suggestions?.classList.add('hidden');
+      removeFaqAgain();
+    };
+
+    /** Mostra as sugestões de novo, logo abaixo da última resposta. */
+    const showSuggestions = () => {
+      if (!suggestions || !log) return;
+      removeFaqAgain();
+      suggestions.classList.remove('hidden');
+      log.append(suggestions);
+      scrollToEnd();
+    };
+
+    const offerFaqAgain = () => {
+      if (!log) return;
+      removeFaqAgain();
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.faqAgain = 'true';
+      button.className =
+        'self-start rounded-full border border-ink/15 px-3 py-1.5 text-xs text-ink/80 transition-colors hover:border-ink/40 hover:text-ink';
+      button.textContent = labels.faqAgain;
+      button.addEventListener('click', showSuggestions);
+      log.append(button);
+      scrollToEnd();
+    };
+
+    /** Depois da resposta: sugestão volta a aparecer; pergunta digitada oferece o FAQ. */
+    const afterAnswer = (viaSuggestion: boolean) => {
+      if (chosenSuggestions.size >= suggestionButtons.length) {
+        hideSuggestions();
+        return;
+      }
+      if (viaSuggestion) showSuggestions();
+      else offerFaqAgain();
     };
 
     /** Resposta que cita WhatsApp ganha um botão que abre a conversa direto. */
@@ -292,7 +337,7 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
         button.textContent = labels.retry;
         button.addEventListener('click', () => {
           wrapper.remove();
-          void requestAnswer(lastQuestion);
+          void requestAnswer(lastQuestion, lastViaSuggestion);
         });
         bubble.append(button);
       }
@@ -305,7 +350,7 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
       scrollToEnd();
     };
 
-    const requestAnswer = async (question: string) => {
+    const requestAnswer = async (question: string, viaSuggestion: boolean) => {
       const loading = addLoading();
       setBusy(true);
 
@@ -345,6 +390,7 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
 
         finish();
         addMessage('assistant', reply);
+        afterAnswer(viaSuggestion);
       } catch {
         finish();
         addFailure(labels.error, true);
@@ -358,7 +404,12 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
       const question = text.trim();
       if (!question || question.length > MAX_LENGTH) return;
 
+      const viaSuggestion = clickedSuggestion !== '' && clickedSuggestion === question;
+      if (viaSuggestion) chosenSuggestions.add(question);
+      clickedSuggestion = '';
+
       lastQuestion = question;
+      lastViaSuggestion = viaSuggestion;
       hideSuggestions();
       addMessage('visitor', question);
       if (input) {
@@ -366,7 +417,7 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
         input.style.height = '';
         updateCounter();
       }
-      void requestAnswer(question);
+      void requestAnswer(question, viaSuggestion);
     };
 
     const setOpen = (open: boolean) => {
@@ -392,7 +443,9 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
     panel.querySelector('[data-chat-close]')?.addEventListener('click', close);
 
     document.addEventListener('click', (event) => {
-      if (!panel.classList.contains('hidden') && !root.contains(event.target as Node)) {
+      // composedPath() preserva o caminho mesmo se o alvo for removido no clique
+      // (ex.: o botão "Gostaria de ver o FAQ novamente?" some ao ser clicado).
+      if (!panel.classList.contains('hidden') && !event.composedPath().includes(root)) {
         setOpen(false);
       }
     });
@@ -406,10 +459,11 @@ const wa = whatsappHref(copy.hero.whatsappMessage);
       });
     });
 
-    panel.querySelectorAll<HTMLButtonElement>('[data-suggestion]').forEach((button) => {
+    suggestionButtons.forEach((button) => {
       button.addEventListener('click', () => {
         if (!input) return;
-        input.value = button.dataset.suggestion ?? '';
+        clickedSuggestion = button.dataset.suggestion ?? '';
+        input.value = clickedSuggestion;
         updateCounter();
         input.focus();
       });
