@@ -131,6 +131,8 @@ test.describe('versão em inglês', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Websites built');
     await expect(page.locator('link[hreflang="pt-BR"]')).toHaveAttribute('href', /naferreira_main\/$/);
+    await expect(page.locator('#chatbot')).toContainText('Cloudflare Workers');
+    await expect(page.locator('#chatbot').getByRole('link', { name: /See the PageSpeed report/ })).toBeVisible();
 
     expect(problems).toEqual([]);
   });
@@ -468,6 +470,36 @@ test.describe('chat do site', () => {
     await expect(page.locator('#chatbot')).toHaveCount(1);
     await page.locator('#chatbot').getByRole('button', { name: 'Abrir o chat' }).click();
     await expect(page.locator('#chat-panel')).toBeVisible();
+  });
+
+  test('a seção #chatbot mostra o resultado do Ramos Country e a stack em Cloudflare', async ({ page }) => {
+    await page.goto('./#chatbot');
+
+    const section = page.locator('#chatbot');
+    const report = section.getByRole('link', { name: /Ver relatório do PageSpeed/ });
+    await expect(report).toBeVisible();
+    await expect(report).toHaveAttribute(
+      'href',
+      'https://pagespeed.web.dev/analysis/https-ramoscountry-com-br/pv7rf940xbypeg2w3i9ghr?form_factor=desktop',
+    );
+    await expect(report).toHaveAttribute('target', '_blank');
+    await expect(report).toHaveAttribute('rel', /noopener/);
+    await expect(report).toHaveAttribute('rel', /noreferrer/);
+
+    await expect(section).toContainText('100 em Desempenho, Acessibilidade, Práticas recomendadas e SEO (desktop).');
+    await expect(section).toContainText('Chat e detecção de idioma rodam em Cloudflare Workers. IA com Google Gemini.');
+
+    const image = section.getByRole('img', { name: /PageSpeed Insights do Ramos Country/ });
+    await image.scrollIntoViewIfNeeded();
+    await expect(image).toBeVisible();
+    await expect
+      .poll(() =>
+        image.evaluate((element) => {
+          const img = element as HTMLImageElement;
+          return img.complete && img.naturalWidth > 0;
+        }),
+      )
+      .toBe(true);
   });
 
   test('no idioma inglês o painel fala inglês', async ({ page }) => {

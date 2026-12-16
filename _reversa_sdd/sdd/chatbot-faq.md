@@ -197,6 +197,7 @@ A conversa fica apenas em memória e é descartada ao recarregar a página.
 | Painel sob demanda | Janela aberta na carga | Não cobre o conteúdo e não pesa na primeira dobra |
 | Transbordo para WhatsApp | Formulário dentro do chat | O WhatsApp já é o canal que a persona usa |
 | Conversa sem persistência | Histórico em banco | Reduz custo e evita guardar dado pessoal |
+| Prova técnica na seção do chatbot | Nova seção de resultados ou selo de terceiro | O resultado real de PageSpeed do Ramos Country e o uso de Cloudflare Workers/Gemini ficam junto à demonstração do chat, com link para o relatório e sem selo/logo de terceiro |
 
 ---
 

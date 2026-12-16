@@ -25,3 +25,7 @@ export const chatEndpoint = 'https://naferreira-chat.naferreira-chat.workers.dev
 
 /** Mesmo Worker, rota que devolve o país do visitante (BR, PT, US...). */
 export const geoEndpoint = chatEndpoint ? chatEndpoint.replace(/\/chat$/, '/geo') : '';
+
+/** Relatório público do PageSpeed Insights do projeto Ramos Country (desktop). */
+export const pageSpeedReport =
+  'https://pagespeed.web.dev/analysis/https-ramoscountry-com-br/pv7rf940xbypeg2w3i9ghr?form_factor=desktop';
