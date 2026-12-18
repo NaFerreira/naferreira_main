@@ -38,8 +38,11 @@ test.describe('página em português', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Sites que vendem');
 
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
-    expect(canonical).toContain('/naferreira_main/');
-    await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', /\/en\/$/);
+    expect(canonical).toBe('https://naferreira.com.br/');
+    await expect(page.locator('link[hreflang="en"]')).toHaveAttribute(
+      'href',
+      'https://naferreira.com.br/en/',
+    );
 
     expect(problems).toEqual([]);
   });
@@ -144,7 +147,10 @@ test.describe('versão em inglês', () => {
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Websites built');
-    await expect(page.locator('link[hreflang="pt-BR"]')).toHaveAttribute('href', /naferreira_main\/$/);
+    await expect(page.locator('link[hreflang="pt-BR"]')).toHaveAttribute(
+      'href',
+      'https://naferreira.com.br/',
+    );
     await expect(page.locator('#chatbot')).toContainText('Cloudflare Workers');
     await expect(page.locator('#chatbot').getByRole('link', { name: /See the PageSpeed report/ })).toBeVisible();
     await expect(page.locator('footer').getByRole('link', { name: 'Workana', exact: true })).toHaveAttribute(
@@ -167,21 +173,21 @@ test.describe('idioma por região', () => {
   test('visitante do Brasil em /en/ vai para o português', async ({ page }) => {
     await mockGeo(page, 'BR');
     await page.goto('./en/');
-    await expect(page).toHaveURL(/\/naferreira_main\/$/);
+    await expect(page).toHaveURL(/^http:\/\/localhost:4321\/$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
   });
 
   test('visitante de Portugal em /en/ vai para o português', async ({ page }) => {
     await mockGeo(page, 'PT');
     await page.goto('./en/');
-    await expect(page).toHaveURL(/\/naferreira_main\/$/);
+    await expect(page).toHaveURL(/^http:\/\/localhost:4321\/$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
   });
 
   test('visitante de outro país em / vai para o inglês', async ({ page }) => {
     await mockGeo(page, 'US');
     await page.goto('./');
-    await expect(page).toHaveURL(/\/naferreira_main\/en\/$/);
+    await expect(page).toHaveURL(/^http:\/\/localhost:4321\/en\/$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 

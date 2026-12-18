@@ -66,7 +66,7 @@ test.describe('portfólio', () => {
     await expect(page.locator('[data-category]').filter({ hasText: 'Moda Ora' })).toContainText('2023');
   });
 
-  test('as imagens carregam sob demanda, em webp e dentro do subcaminho', async ({ page }) => {
+  test('as imagens carregam sob demanda, em webp e na raiz do domínio', async ({ page }) => {
     await page.goto('./#portfolio');
 
     const images = page.locator('[data-category] img');
@@ -77,7 +77,7 @@ test.describe('portfólio', () => {
       await expect(image).toHaveAttribute('loading', 'lazy');
 
       const src = (await image.getAttribute('src')) ?? '';
-      expect(src).toContain('/naferreira_main/'); // respeita o subcaminho do GitHub Pages
+      expect(src.startsWith('/')).toBe(true); // servida na raiz do domínio
       expect(src).toMatch(/(f=webp|\.webp)/); // servida em webp (dev usa /_image, build usa /_astro)
     }
 

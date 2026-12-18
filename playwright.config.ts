@@ -5,12 +5,12 @@ export default defineConfig({
   fullyParallel: true,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:4321/naferreira_main/',
+    baseURL: 'http://localhost:4321/',
     trace: 'off',
   },
   webServer: {
     command: 'npm run dev',
-    url: 'http://localhost:4321/naferreira_main/',
+    url: 'http://localhost:4321/',
     reuseExistingServer: true,
     timeout: 120_000,
   },

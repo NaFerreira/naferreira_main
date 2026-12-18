@@ -6,7 +6,7 @@
   "observability": { "enabled": true },
   "vars": {
     "GEMINI_MODEL": "gemini-4-hydrogen",
-    "ALLOWED_ORIGINS": "https://naferreira.github.io,http://localhost:4321"
+    "ALLOWED_ORIGINS": "https://naferreira.com.br,https://www.naferreira.com.br,http://localhost:4321"
   },
   "ratelimits": [
     {

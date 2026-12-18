@@ -4,7 +4,7 @@
  */
 export const base = import.meta.env.BASE_URL;
 
-/** Monta caminho respeitando o subcaminho do GitHub Pages. */
+/** Monta caminho respeitando o base configurado no Astro (hoje '/'). */
 export const link = (path: string) => `${base.replace(/\/$/, '')}${path}`;
 
 export const contact = {
