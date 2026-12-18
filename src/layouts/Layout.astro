@@ -19,6 +19,23 @@ const canonical = new URL(link(path), Astro.site);
 const alternate = new URL(link(altPath), Astro.site);
 const home = new URL(link('/'), Astro.site);
 const htmlLang = lang === 'pt-BR' ? 'pt-BR' : 'en';
+
+const consent =
+  lang === 'pt-BR'
+    ? {
+        title: 'Cookies de análise',
+        text: 'Uso o Google Analytics para entender como o site é visitado. Os cookies de análise só são ativados se você aceitar.',
+        accept: 'Aceitar',
+        deny: 'Recusar',
+        manage: 'Preferências de cookies',
+      }
+    : {
+        title: 'Analytics cookies',
+        text: 'I use Google Analytics to understand how the site is visited. Analytics cookies are only enabled if you accept.',
+        accept: 'Accept',
+        deny: 'Decline',
+        manage: 'Cookie preferences',
+      };
 ---
 
 <!doctype html>
@@ -95,5 +112,160 @@ const htmlLang = lang === 'pt-BR' ? 'pt-BR' : 'en';
     </main>
     <Footer lang={lang} />
     <ChatLauncher lang={lang} />
+
+    <section
+      class="fixed inset-x-0 bottom-0 z-[60] hidden border-t border-ink/15 bg-bg print:hidden"
+      aria-labelledby="consent-title"
+      data-consent-banner
+      data-label-manage={consent.manage}
+    >
+      <div class="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-4 md:flex-row md:items-center md:justify-between">
+        <div class="max-w-2xl">
+          <p id="consent-title" class="font-display text-sm font-medium tracking-tight">{consent.title}</p>
+          <p class="mt-1 text-sm leading-relaxed text-muted">{consent.text}</p>
+        </div>
+        <div class="flex shrink-0 gap-2">
+          <button
+            type="button"
+            data-consent="denied"
+            class="h-11 flex-1 rounded-md border border-ink/20 px-4 text-sm font-medium text-ink transition-colors hover:border-ink/50 md:min-w-28 md:flex-none"
+          >
+            {consent.deny}
+          </button>
+          <button
+            type="button"
+            data-consent="granted"
+            class="h-11 flex-1 rounded-md bg-accent px-4 text-sm font-medium text-white transition-opacity hover:opacity-90 md:min-w-28 md:flex-none"
+          >
+            {consent.accept}
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      type ConsentValue = 'granted' | 'denied';
+      type AnalyticsWindow = Window & {
+        dataLayer?: unknown[];
+        gtag?: (...args: unknown[]) => void;
+      };
+
+      const STORAGE_KEY = 'naferreira-consent';
+      const banner = document.querySelector<HTMLElement>('[data-consent-banner]');
+      const acceptButton = banner?.querySelector<HTMLButtonElement>('[data-consent="granted"]');
+      const denyButton = banner?.querySelector<HTMLButtonElement>('[data-consent="denied"]');
+
+      const readConsent = (): ConsentValue | null => {
+        try {
+          const value = localStorage.getItem(STORAGE_KEY);
+          return value === 'granted' || value === 'denied' ? value : null;
+        } catch {
+          return null;
+        }
+      };
+
+      const loadAnalytics = () => {
+        if (document.querySelector('script[data-analytics]')) return;
+        const w = window as AnalyticsWindow;
+
+        // Snippet do Google Tag Manager / Google Analytics pedido pela conta GTM-WCJVCCK6.
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WCJVCCK6';
+        script.dataset.analytics = 'true';
+        document.head.append(script);
+
+        w.dataLayer = w.dataLayer || [];
+        function gtag(..._args: unknown[]) {
+          w.dataLayer!.push(arguments);
+        }
+        w.gtag = gtag;
+        gtag('js', new Date());
+      };
+
+      const clearAnalyticsCookies = () => {
+        const hostParts = location.hostname.split('.');
+        const domains = [''];
+        for (let index = 0; index < hostParts.length; index += 1) {
+          const domain = hostParts.slice(index).join('.');
+          domains.push(domain, `.${domain}`);
+        }
+
+        for (const cookie of document.cookie.split(';')) {
+          const name = cookie.split('=')[0].trim();
+          if (!/^_ga|^_gid$/.test(name)) continue;
+          for (const domain of domains) {
+            const attr = domain ? `; domain=${domain}` : '';
+            document.cookie = `${name}=; max-age=0; path=/${attr}`;
+          }
+        }
+      };
+
+      if (banner && acceptButton && denyButton) {
+        const root = document.documentElement;
+
+        const syncOffset = () => {
+          if (banner.classList.contains('hidden')) return;
+          root.style.setProperty('--consent-height', `${banner.offsetHeight}px`);
+        };
+
+        const openBanner = () => {
+          banner.classList.remove('hidden');
+          root.dataset.consentOpen = 'true';
+          syncOffset();
+        };
+
+        const closeBanner = () => {
+          banner.classList.add('hidden');
+          delete root.dataset.consentOpen;
+          root.style.removeProperty('--consent-height');
+        };
+
+        const applyChoice = (choice: ConsentValue) => {
+          const previous = readConsent();
+          try {
+            localStorage.setItem(STORAGE_KEY, choice);
+          } catch {
+            // Sem armazenamento: a escolha vale só para esta visita.
+          }
+          closeBanner();
+
+          if (choice === 'granted') {
+            loadAnalytics();
+            return;
+          }
+          clearAnalyticsCookies();
+          if (previous === 'granted') location.reload();
+        };
+
+        // Link de preferências no rodapé para rever a escolha a qualquer momento.
+        const footerMeta = document.querySelector<HTMLElement>('footer > div:last-child');
+        const manageLabel = banner.dataset.labelManage ?? '';
+        if (footerMeta && manageLabel) {
+          const manage = document.createElement('button');
+          manage.type = 'button';
+          manage.dataset.consentManage = 'true';
+          manage.className = 'underline decoration-ink/30 underline-offset-4 transition-colors hover:text-ink';
+          manage.textContent = manageLabel;
+          manage.addEventListener('click', openBanner);
+          footerMeta.append(document.createTextNode(' · '), manage);
+        }
+
+        acceptButton.addEventListener('click', () => applyChoice('granted'));
+        denyButton.addEventListener('click', () => applyChoice('denied'));
+        window.addEventListener('resize', syncOffset);
+
+        const stored = readConsent();
+        if (stored === 'granted') loadAnalytics();
+        if (stored === null) openBanner();
+      }
+    </script>
+
+    <style is:global>
+      /* Enquanto o banner está aberto, o chat sobe para não ficar coberto. */
+      html[data-consent-open] [data-chat] {
+        bottom: calc(var(--consent-height, 0px) + 1.25rem);
+      }
+    </style>
   </body>
 </html>

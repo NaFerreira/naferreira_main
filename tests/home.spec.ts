@@ -11,6 +11,8 @@ async function mockGeo(page: Page, country: string | null) {
 
 test.beforeEach(async ({ page }) => {
   await mockGeo(page, 'BR');
+  // O banner de cookies tem testes próprios em consent.spec.ts.
+  await page.addInitScript(() => localStorage.setItem('naferreira-consent', 'denied'));
 });
 
 function watchProblems(page: Page) {
@@ -170,24 +172,24 @@ test.describe('versão em inglês', () => {
 });
 
 test.describe('idioma por região', () => {
-  test('visitante do Brasil em /en/ vai para o português', async ({ page }) => {
+  test('visitante do Brasil em /en/ vai para o português', async ({ page, baseURL }) => {
     await mockGeo(page, 'BR');
     await page.goto('./en/');
-    await expect(page).toHaveURL(/^http:\/\/localhost:4321\/$/);
+    await expect(page).toHaveURL(baseURL!);
     await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
   });
 
-  test('visitante de Portugal em /en/ vai para o português', async ({ page }) => {
+  test('visitante de Portugal em /en/ vai para o português', async ({ page, baseURL }) => {
     await mockGeo(page, 'PT');
     await page.goto('./en/');
-    await expect(page).toHaveURL(/^http:\/\/localhost:4321\/$/);
+    await expect(page).toHaveURL(baseURL!);
     await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
   });
 
-  test('visitante de outro país em / vai para o inglês', async ({ page }) => {
+  test('visitante de outro país em / vai para o inglês', async ({ page, baseURL }) => {
     await mockGeo(page, 'US');
     await page.goto('./');
-    await expect(page).toHaveURL(/^http:\/\/localhost:4321\/en\/$/);
+    await expect(page).toHaveURL(`${baseURL}en/`);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 
