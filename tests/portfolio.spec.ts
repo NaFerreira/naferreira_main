@@ -2,6 +2,9 @@ import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/geo', (route) => route.fulfill({ json: { country: 'BR' } }));
+  await page.route('https://pagead2.googlesyndication.com/**', (route) =>
+    route.fulfill({ contentType: 'application/javascript', body: '' }),
+  );
   await page.addInitScript(() => localStorage.setItem('naferreira-consent', 'denied'));
 });
 

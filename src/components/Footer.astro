@@ -1,5 +1,5 @@
 ---
-import { contact, whatsappHref } from '../config/site';
+import { contact, link, whatsappHref } from '../config/site';
 import { t, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -9,6 +9,11 @@ interface Props {
 const { lang } = Astro.props;
 const copy = t(lang);
 const year = new Date().getFullYear();
+const paths =
+  lang === 'pt-BR'
+    ? { about: '/sobre/', contact: '/contato/', privacy: '/privacidade/' }
+    : { about: '/en/about/', contact: '/en/contact/', privacy: '/en/privacy/' };
+const metaLink = 'underline-offset-4 transition-colors hover:text-ink hover:underline';
 ---
 
 <footer class="border-t border-ink/10 bg-bg">
@@ -52,7 +57,15 @@ const year = new Date().getFullYear();
     </nav>
   </div>
 
-  <div class="mx-auto max-w-6xl border-t border-ink/10 px-5 py-5 text-xs text-muted">
-    © {year} naferreira. {copy.footer.rights} {copy.footer.built}
+  <div class="mx-auto flex max-w-6xl flex-col gap-3 border-t border-ink/10 px-5 py-5 text-xs text-muted md:flex-row md:items-center md:justify-between">
+    <p>© {year} naferreira. {copy.footer.rights} {copy.footer.built}</p>
+    <nav aria-label={copy.footer.legalLabel}>
+      <ul class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <li><a href={link(paths.about)} class={metaLink}>{copy.footer.about}</a></li>
+        <li><a href={link(paths.contact)} class={metaLink}>{copy.footer.contactPage}</a></li>
+        <li><a href={link(paths.privacy)} class={metaLink}>{copy.footer.privacy}</a></li>
+        <li data-consent-slot></li>
+      </ul>
+    </nav>
   </div>
 </footer>

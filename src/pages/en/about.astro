@@ -1,0 +1,68 @@
+---
+import Article from '../../components/Article.astro';
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout
+  lang="en"
+  path="/en/about/"
+  altPath="/sobre/"
+  title="About Natan Borges Ferreira | naferreira"
+  description="Meet Natan Borges Ferreira, a web developer in Barretos, Brazil, building websites and landing pages for small businesses."
+>
+  <Article
+    eyebrow="About"
+    title="Who is behind naferreira"
+    lead="Natan Borges Ferreira is a web developer in Barretos, São Paulo, Brazil, building websites and landing pages for small businesses."
+  >
+    <h2>What I do</h2>
+    <p>
+      I build websites and landing pages for small businesses: a page that presents the company,
+      shows its work and leads visitors to get in touch. The focus is loading fast on a phone, showing
+      up on Google and taking enquiries on WhatsApp without manual replies.
+    </p>
+    <p>The services I offer are:</p>
+    <ul>
+      <li><strong>Showcase website:</strong> one page that presents the business, its products and how to buy.</li>
+      <li><strong>Automatic scheduling:</strong> the client picks a time slot and gets a confirmation without messaging.</li>
+      <li><strong>Customer chat:</strong> answers frequent questions in the visitor language, at any hour.</li>
+      <li><strong>On-page technical SEO:</strong> structure Google reads, with title, description, structured data and speed.</li>
+    </ul>
+
+    <h2>Published work</h2>
+    <p>
+      The portfolio brings together 9 published projects, 2 of them live in production: the
+      <a href="https://ramoscountry.com.br" target="_blank" rel="noopener noreferrer">Ramos Country</a>
+      website and the
+      <a href="https://naferreira.github.io/oldschool-barbershop/" target="_blank" rel="noopener noreferrer">OldSchool Barbershop</a>
+      website. The others are demos and study projects, always crediting the original layout when one exists.
+    </p>
+
+    <h2>Technology</h2>
+    <p>
+      The projects use HTML5, CSS3, Astro and Tailwind CSS; when JavaScript is needed, I also use
+      React. The chat on this site runs on Cloudflare Workers with the Google Gemini API.
+    </p>
+
+    <h2>Service area</h2>
+    <p>
+      I am based in Barretos, São Paulo, and work remotely with clients in Brazil and abroad. You can
+      get in touch directly on WhatsApp, by email or through Workana.
+    </p>
+
+    <div class="actions">
+      <a
+        href="/en/contact/"
+        class="inline-flex items-center gap-1.5 rounded-md bg-accent px-5 py-3 text-sm font-medium text-white transition-opacity hover:opacity-90"
+      >
+        Go to the contact page
+      </a>
+      <a
+        href="/en/#portfolio"
+        class="inline-flex items-center gap-1.5 rounded-md border border-ink/20 px-5 py-3 text-sm font-medium text-ink transition-colors hover:border-ink/60"
+      >
+        See the projects
+      </a>
+    </div>
+  </Article>
+</Layout>

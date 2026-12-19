@@ -3,7 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ChatLauncher from '../components/ChatLauncher.astro';
-import { geoEndpoint, link } from '../config/site';
+import { adsenseClient, contact, geoEndpoint, link, owner } from '../config/site';
 import { t, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -12,30 +12,114 @@ interface Props {
   altPath: string;
   title: string;
   description: string;
+  noindex?: boolean;
 }
 
-const { lang, path, altPath, title, description } = Astro.props;
+const { lang, path, altPath, title, description, noindex = false } = Astro.props;
 const canonical = new URL(link(path), Astro.site);
 const alternate = new URL(link(altPath), Astro.site);
-const home = new URL(link('/'), Astro.site);
+const defaultHref = lang === 'pt-BR' ? canonical.href : alternate.href;
 const htmlLang = lang === 'pt-BR' ? 'pt-BR' : 'en';
+const ogLocale = lang === 'pt-BR' ? 'pt_BR' : 'en_US';
+const ogLocaleAlternate = lang === 'pt-BR' ? 'en_US' : 'pt_BR';
+const ogImagePath = `/og/og-${lang === 'pt-BR' ? 'pt' : 'en'}.png`;
+const ogImage = new URL(link(ogImagePath), Astro.site).href;
+const ogImageAlt =
+  lang === 'pt-BR'
+    ? 'naferreira: desenvolvedor web em Barretos, SP'
+    : 'naferreira: web developer in Barretos, Brazil';
+
+const siteHome = new URL(link('/'), Astro.site).href;
+const personId = `${siteHome}#person`;
+const serviceId = `${siteHome}#service`;
+const websiteId = `${siteHome}#website`;
+const serviceDescription =
+  lang === 'pt-BR'
+    ? 'Criação de sites e landing pages para pequenos negócios, com foco em desempenho, SEO técnico e contato pelo WhatsApp.'
+    : 'Website and landing page development for small businesses, focused on performance, technical SEO and WhatsApp enquiries.';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': personId,
+      name: owner.name,
+      alternateName: owner.brand,
+      url: siteHome,
+      email: contact.email,
+      jobTitle: lang === 'pt-BR' ? 'Desenvolvedor web' : 'Web developer',
+      knowsLanguage: ['pt-BR', 'en'],
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: owner.city,
+        addressRegion: owner.region,
+        addressCountry: owner.country,
+      },
+      sameAs: [contact.workana],
+    },
+    {
+      '@type': 'ProfessionalService',
+      '@id': serviceId,
+      name: owner.brand,
+      url: siteHome,
+      image: ogImage,
+      description: serviceDescription,
+      serviceType:
+        lang === 'pt-BR'
+          ? 'Desenvolvimento de sites e landing pages'
+          : 'Website and landing page development',
+      founder: { '@id': personId },
+      email: contact.email,
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: owner.city,
+        addressRegion: owner.region,
+        addressCountry: owner.country,
+      },
+      areaServed: [
+        { '@type': 'City', name: 'Barretos' },
+        { '@type': 'Country', name: lang === 'pt-BR' ? 'Brasil' : 'Brazil' },
+      ],
+      sameAs: [contact.workana],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': websiteId,
+      url: siteHome,
+      name: owner.brand,
+      inLanguage: ['pt-BR', 'en'],
+      publisher: { '@id': personId },
+    },
+  ],
+};
 
 const consent =
   lang === 'pt-BR'
     ? {
-        title: 'Cookies de análise',
-        text: 'Uso o Google Analytics para entender como o site é visitado. Os cookies de análise só são ativados se você aceitar.',
+        title: 'Cookies de análise e publicidade',
+        text: 'Uso o Google Analytics para entender como o site é visitado e o Google AdSense para exibir anúncios. Os cookies de análise e publicidade só são ativados se você aceitar.',
         accept: 'Aceitar',
         deny: 'Recusar',
         manage: 'Preferências de cookies',
+        privacy: 'Política de privacidade',
+        privacyHref: link('/privacidade/'),
       }
     : {
-        title: 'Analytics cookies',
-        text: 'I use Google Analytics to understand how the site is visited. Analytics cookies are only enabled if you accept.',
+        title: 'Analytics and advertising cookies',
+        text: 'I use Google Analytics to understand how the site is visited and Google AdSense to show ads. Analytics and advertising cookies are only enabled if you accept.',
         accept: 'Accept',
         deny: 'Decline',
         manage: 'Cookie preferences',
+        privacy: 'Privacy policy',
+        privacyHref: link('/en/privacy/'),
       };
+const consentDefault = {
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied',
+  analytics_storage: 'denied',
+};
 ---
 
 <!doctype html>
@@ -45,22 +129,82 @@ const consent =
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical.href} />
+    <meta
+      name="robots"
+      content={noindex
+        ? 'noindex, follow'
+        : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
+    />
+    <link rel="sitemap" type="application/xml" href={link('/sitemap-index.xml')} />
 
-    <link rel="alternate" hreflang="pt-BR" href={lang === 'pt-BR' ? canonical.href : alternate.href} />
-    <link rel="alternate" hreflang="en" href={lang === 'en' ? canonical.href : alternate.href} />
-    <link rel="alternate" hreflang="x-default" href={home.href} />
+    {!noindex && (
+      <>
+        <link rel="canonical" href={canonical.href} />
+        <link
+          rel="alternate"
+          hreflang="pt-BR"
+          href={lang === 'pt-BR' ? canonical.href : alternate.href}
+        />
+        <link rel="alternate" hreflang="en" href={lang === 'en' ? canonical.href : alternate.href} />
+        <link rel="alternate" hreflang="x-default" href={defaultHref} />
+      </>
+    )}
 
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="naferreira" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
-    <meta property="og:locale" content={lang === 'pt-BR' ? 'pt_BR' : 'en_US'} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={ogLocaleAlternate} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
     <meta name="theme-color" content="#ffffff" />
     <meta name="page-type" content="service" />
     <meta name="site-kind" content="other" />
+    <meta name="google-adsense-account" content={adsenseClient} />
+
+    {!noindex && (
+      <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    )}
+
+    <!-- Consent Mode v2: cookies de análise e publicidade negados até a escolha no banner. -->
+    <script is:inline define:vars={{ consentDefault }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+      window.gtag = gtag;
+      gtag('consent', 'default', consentDefault);
+      try {
+        if (localStorage.getItem('naferreira-consent') === 'granted') {
+          gtag('consent', 'update', {
+            ad_storage: 'granted',
+            ad_user_data: 'granted',
+            ad_personalization: 'granted',
+            analytics_storage: 'granted',
+          });
+        }
+      } catch {
+        // Sem armazenamento: segue com tudo negado até a escolha no banner.
+      }
+    </script>
+
+    <!-- Snippet do Google AdSense (verificação do site e veiculação de anúncios). -->
+    <script
+      is:inline
+      async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7389204852523305"
+      crossorigin="anonymous"
+    ></script>
 
     <link rel="icon" href={link('/favicon.svg')} type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -122,7 +266,12 @@ const consent =
       <div class="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-4 md:flex-row md:items-center md:justify-between">
         <div class="max-w-2xl">
           <p id="consent-title" class="font-display text-sm font-medium tracking-tight">{consent.title}</p>
-          <p class="mt-1 text-sm leading-relaxed text-muted">{consent.text}</p>
+          <p class="mt-1 text-sm leading-relaxed text-muted">
+            {consent.text}
+            <a href={consent.privacyHref} class="underline underline-offset-4 hover:text-ink">
+              {consent.privacy}
+            </a>.
+          </p>
         </div>
         <div class="flex shrink-0 gap-2">
           <button
@@ -164,6 +313,17 @@ const consent =
         }
       };
 
+      const setConsentSignal = (value: ConsentValue) => {
+        const w = window as AnalyticsWindow;
+        w.dataLayer = w.dataLayer || [];
+        w.gtag?.('consent', 'update', {
+          ad_storage: value,
+          ad_user_data: value,
+          ad_personalization: value,
+          analytics_storage: value,
+        });
+      };
+
       const loadAnalytics = () => {
         if (document.querySelector('script[data-analytics]')) return;
         const w = window as AnalyticsWindow;
@@ -176,11 +336,13 @@ const consent =
         document.head.append(script);
 
         w.dataLayer = w.dataLayer || [];
-        function gtag(..._args: unknown[]) {
-          w.dataLayer!.push(arguments);
+        if (!w.gtag) {
+          function gtag(..._args: unknown[]) {
+            w.dataLayer!.push(arguments);
+          }
+          w.gtag = gtag;
         }
-        w.gtag = gtag;
-        gtag('js', new Date());
+        w.gtag('js', new Date());
       };
 
       const clearAnalyticsCookies = () => {
@@ -193,7 +355,7 @@ const consent =
 
         for (const cookie of document.cookie.split(';')) {
           const name = cookie.split('=')[0].trim();
-          if (!/^_ga|^_gid$/.test(name)) continue;
+          if (!/^(?:_ga|_gid|_gat|_gcl_au|__gads|__gpi|__eoi|IDE|test_cookie|DSID|FLC)/.test(name)) continue;
           for (const domain of domains) {
             const attr = domain ? `; domain=${domain}` : '';
             document.cookie = `${name}=; max-age=0; path=/${attr}`;
@@ -231,24 +393,31 @@ const consent =
           closeBanner();
 
           if (choice === 'granted') {
+            setConsentSignal('granted');
             loadAnalytics();
             return;
           }
+          setConsentSignal('denied');
           clearAnalyticsCookies();
           if (previous === 'granted') location.reload();
         };
 
         // Link de preferências no rodapé para rever a escolha a qualquer momento.
+        const footerSlot = document.querySelector<HTMLElement>('[data-consent-slot]');
         const footerMeta = document.querySelector<HTMLElement>('footer > div:last-child');
         const manageLabel = banner.dataset.labelManage ?? '';
-        if (footerMeta && manageLabel) {
+        if ((footerSlot || footerMeta) && manageLabel) {
           const manage = document.createElement('button');
           manage.type = 'button';
           manage.dataset.consentManage = 'true';
           manage.className = 'underline decoration-ink/30 underline-offset-4 transition-colors hover:text-ink';
           manage.textContent = manageLabel;
           manage.addEventListener('click', openBanner);
-          footerMeta.append(document.createTextNode(' · '), manage);
+          if (footerSlot) {
+            footerSlot.append(manage);
+          } else {
+            footerMeta!.append(document.createTextNode(' · '), manage);
+          }
         }
 
         acceptButton.addEventListener('click', () => applyChoice('granted'));

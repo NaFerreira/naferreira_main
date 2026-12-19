@@ -13,6 +13,18 @@ export const contact = {
   workana: 'https://www.workana.com/freelancer/147fec7856ff7e9a70fc7f3f2cc11895',
 };
 
+/** Dados públicos do responsável pelo site (usados na política e nos dados estruturados). */
+export const owner = {
+  name: 'Natan Borges Ferreira',
+  brand: 'naferreira',
+  city: 'Barretos',
+  region: 'SP',
+  country: 'BR',
+};
+
+/** ID de publicador do Google AdSense desta conta. */
+export const adsenseClient = 'ca-pub-7389204852523305';
+
 export const whatsappHref = (message: string) =>
   `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(message)}`;
 

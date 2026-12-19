@@ -1,0 +1,172 @@
+---
+import Article from '../components/Article.astro';
+import Layout from '../layouts/Layout.astro';
+import { contact } from '../config/site';
+---
+
+<Layout
+  lang="pt-BR"
+  path="/privacidade/"
+  altPath="/en/privacy/"
+  title="Política de Privacidade | naferreira"
+  description="Saiba como o site naferreira trata dados pessoais, cookies de análise e publicidade, incluindo Google Analytics e Google AdSense."
+>
+  <Article
+    eyebrow="Privacidade"
+    title="Política de Privacidade"
+    lead="Saiba como este site trata dados pessoais e cookies, em conformidade com a LGPD (Lei nº 13.709/2018)."
+  >
+    <p class="updated">Última atualização: 19 de dezembro de 2026.</p>
+
+    <h2>1. Quem é o responsável</h2>
+    <p>
+      O site <strong>naferreira</strong> (https://naferreira.com.br) é mantido por
+      <strong>Natan Borges Ferreira</strong>, desenvolvedor web em Barretos, São Paulo, Brasil. Para
+      dúvidas, solicitações ou exercício de direitos sobre dados pessoais, entre em contato pelo
+      e-mail <a href={`mailto:${contact.email}`}>{contact.email}</a>.
+    </p>
+
+    <h2>2. Quais dados são tratados</h2>
+    <h3>Contato direto</h3>
+    <p>
+      Quando você fala comigo pelo WhatsApp, e-mail ou Workana, os dados que você enviar (como nome,
+      mensagem, e-mail ou telefone) são usados para responder à solicitação e elaborar um orçamento.
+      Esses canais são operados por terceiros (WhatsApp/Meta e Workana), que têm políticas de
+      privacidade próprias.
+    </p>
+    <h3>Chat do site</h3>
+    <p>
+      As mensagens digitadas no chat são enviadas para um servidor em Cloudflare Workers e
+      processadas pela API do Google Gemini apenas para gerar a resposta. O site não armazena o texto
+      das conversas; o servidor registra somente data/hora, idioma e status da requisição, sem o
+      conteúdo da pergunta. O endereço IP é usado pelo Cloudflare para limitar a quantidade de
+      perguntas por minuto.
+    </p>
+    <h3>Navegação, hospedagem e fontes</h3>
+    <p>
+      O site é hospedado no GitHub Pages (GitHub, Inc.). Como em qualquer site, servidores de
+      hospedagem e de fontes (Google Fonts) recebem dados técnicos da requisição, como endereço IP,
+      tipo de navegador e páginas acessadas, para entregar o conteúdo e proteger o serviço.
+    </p>
+    <h3>Análise e publicidade</h3>
+    <p>
+      Com o seu consentimento, uso o Google Tag Manager e o Google Analytics para entender como o
+      site é visitado (páginas vistas, origem aproximada e dispositivo). Também uso o Google AdSense
+      para exibir anúncios. Cookies de análise e publicidade só são ativados se você aceitar no
+      banner.
+    </p>
+
+    <h2>3. Cookies e armazenamento local</h2>
+    <p>O site usa as seguintes categorias:</p>
+    <ul>
+      <li>
+        <strong>Essenciais e preferências:</strong> guardo suas escolhas em
+        <strong>localStorage</strong> (naferreira-consent e naferreira-lang) e
+        <strong>sessionStorage</strong> (naferreira-geo). Eles não são usados para publicidade.
+      </li>
+      <li>
+        <strong>Análise:</strong> Google Analytics, com cookies como _ga, _ga_* e _gid, ativados
+        somente depois de você clicar em “Aceitar”.
+      </li>
+      <li>
+        <strong>Publicidade:</strong> Google AdSense. Cookies como __gads, __gpi, IDE e test_cookie
+        podem ser usados pelo Google para exibir anúncios. O Consent Mode v2 mantém os sinais de
+        armazenamento e personalização negados até o seu aceite.
+      </li>
+    </ul>
+    <p>
+      Você pode recusar ou rever a escolha a qualquer momento em “Preferências de cookies” no
+      rodapé. Ao recusar, o site remove os cookies conhecidos de análise e publicidade do seu
+      navegador e recarrega a página. Você também pode apagar ou bloquear cookies nas configurações
+      do navegador.
+    </p>
+
+    <h2>4. Publicidade e fornecedores terceiros</h2>
+    <p>
+      Terceiros, incluindo o Google, usam cookies para exibir anúncios com base em visitas
+      anteriores do usuário a este ou a outros sites. O uso de cookies de publicidade permite que o
+      Google e seus parceiros exibam anúncios aos usuários com base em suas visitas a este site e/ou
+      a outros sites na Internet.
+    </p>
+    <p>
+      Você pode optar por não receber publicidade personalizada nas
+      <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Configurações de anúncios do Google</a>,
+      em <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info/choices</a>
+      ou em <a href="https://optout.networkadvertising.org/" target="_blank" rel="noopener noreferrer">optout.networkadvertising.org</a>
+      (Network Advertising Initiative). Para saber como o Google usa dados de sites parceiros,
+      consulte <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">Como o Google usa dados quando você usa sites ou apps de nossos parceiros</a>.
+      A política de privacidade do Google está em
+      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>.
+    </p>
+    <p>
+      O Google AdSense é o provedor de anúncios usado neste site. O arquivo público ads.txt lista o
+      ID de publicador autorizado.
+    </p>
+
+    <h2>5. Bases legais e finalidades</h2>
+    <p>Trato dados pessoais conforme a LGPD, nas seguintes bases:</p>
+    <ul>
+      <li>
+        <strong>Consentimento:</strong> cookies de análise e publicidade, e uso opcional do chat com
+        IA;
+      </li>
+      <li>
+        <strong>Procedimentos preliminares e execução de contrato:</strong> responder a pedidos de
+        contato ou orçamento;
+      </li>
+      <li>
+        <strong>Legítimo interesse:</strong> segurança, prevenção a abuso (como o limite de
+        perguntas) e melhoria do site;
+      </li>
+      <li>
+        <strong>Cumprimento de obrigação legal ou regulatória:</strong> quando aplicável.
+      </li>
+    </ul>
+
+    <h2>6. Compartilhamento e transferência internacional</h2>
+    <p>
+      Não vendo dados pessoais. Uso provedores de serviço que podem tratar dados fora do Brasil,
+      incluindo Estados Unidos: Google (Analytics, AdSense, Gemini e Fonts), Cloudflare (Workers) e
+      GitHub (Pages). Cada provedor trata os dados conforme suas próprias políticas de privacidade e
+      medidas contratuais de proteção.
+    </p>
+
+    <h2>7. Direitos do titular</h2>
+    <p>
+      Nos termos da LGPD, você pode solicitar: confirmação da existência de tratamento; acesso aos
+      dados; correção de dados incompletos ou desatualizados; anonimização, bloqueio ou eliminação
+      de dados desnecessários ou excessivos; portabilidade; eliminação de dados tratados com base no
+      consentimento; informação sobre entidades com as quais os dados foram compartilhados;
+      informação sobre a possibilidade de não fornecer consentimento e suas consequências; e
+      revogação do consentimento.
+    </p>
+    <p>
+      Para exercer esses direitos, envie um e-mail para
+      <a href={`mailto:${contact.email}`}>{contact.email}</a>. Você também pode apresentar
+      reclamação à Autoridade Nacional de Proteção de Dados (ANPD):
+      <a href="https://www.gov.br/anpd/" target="_blank" rel="noopener noreferrer">gov.br/anpd</a>.
+    </p>
+
+    <h2>8. Segurança e retenção</h2>
+    <p>
+      Adoto medidas técnicas e administrativas razoáveis para proteger os dados contra acesso não
+      autorizado, alteração, divulgação ou destruição. Os dados são mantidos apenas pelo tempo
+      necessário às finalidades descritas ou para cumprir obrigações legais. Cookies de terceiros
+      duram conforme a configuração de cada provedor e do seu navegador.
+    </p>
+
+    <h2>9. Alterações nesta política</h2>
+    <p>
+      Esta política pode ser atualizada para refletir mudanças no site ou na legislação. A data da
+      última atualização fica sempre indicada no topo; mudanças relevantes podem ser comunicadas
+      nesta página.
+    </p>
+
+    <h2>10. Contato</h2>
+    <p>
+      Responsável: Natan Borges Ferreira · Barretos, SP, Brasil. E-mail:
+      <a href={`mailto:${contact.email}`}>{contact.email}</a>. Veja também a
+      <a href="/contato/">página de contato</a>.
+    </p>
+  </Article>
+</Layout>

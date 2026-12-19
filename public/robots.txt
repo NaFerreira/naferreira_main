@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://naferreira.com.br/sitemap-index.xml

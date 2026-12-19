@@ -1,0 +1,43 @@
+---
+import Article from '../components/Article.astro';
+import Layout from '../layouts/Layout.astro';
+import { link } from '../config/site';
+---
+
+<Layout
+  lang="pt-BR"
+  path="/404/"
+  altPath="/404/"
+  noindex
+  title="Página não encontrada | naferreira"
+  description="A página que você procura não existe ou mudou de endereço. Volte para a página inicial do naferreira ou fale comigo pelo WhatsApp."
+>
+  <Article
+    eyebrow="Erro 404"
+    title="Página não encontrada"
+    lead="O endereço que você abriu não existe ou foi movido."
+  >
+    <p>
+      Volte para a <a href={link('/')}>página inicial em português</a> ou veja os
+      <a href={link('/#portfolio')}>projetos publicados</a>.
+    </p>
+    <p lang="en">
+      Page not found. Go back to the <a href={link('/en/')}>English home page</a>.
+    </p>
+
+    <div class="actions">
+      <a
+        href={link('/')}
+        class="inline-flex items-center gap-1.5 rounded-md bg-accent px-5 py-3 text-sm font-medium text-white transition-opacity hover:opacity-90"
+      >
+        Ir para o início
+      </a>
+      <a
+        href={link('/en/')}
+        class="inline-flex items-center gap-1.5 rounded-md border border-ink/20 px-5 py-3 text-sm font-medium text-ink transition-colors hover:border-ink/60"
+      >
+        English home
+      </a>
+    </div>
+  </Article>
+</Layout>

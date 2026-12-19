@@ -1,0 +1,68 @@
+---
+import Article from '../components/Article.astro';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  lang="pt-BR"
+  path="/sobre/"
+  altPath="/en/about/"
+  title="Sobre Natan Borges Ferreira | naferreira"
+  description="Conheça Natan Borges Ferreira, desenvolvedor web em Barretos-SP que cria sites e landing pages para pequenos negócios com foco em resultado."
+>
+  <Article
+    eyebrow="Sobre"
+    title="Quem está por trás do naferreira"
+    lead="Natan Borges Ferreira é desenvolvedor web em Barretos, São Paulo, e cria sites e landing pages para pequenos negócios."
+  >
+    <h2>O que eu faço</h2>
+    <p>
+      Desenvolvo sites e landing pages para pequenos negócios: uma página que apresenta a empresa,
+      mostra o trabalho e leva o visitante até o contato. O foco é carregar rápido no celular,
+      aparecer no Google e receber mensagens pelo WhatsApp sem depender de atendimento manual.
+    </p>
+    <p>Os serviços que ofereço são:</p>
+    <ul>
+      <li><strong>Site vitrine:</strong> uma página que apresenta o negócio, os produtos e o jeito de comprar.</li>
+      <li><strong>Agendamento automático:</strong> o cliente escolhe o horário e recebe confirmação sem trocar mensagem.</li>
+      <li><strong>Chatbot de atendimento:</strong> responde dúvidas frequentes no idioma do visitante, a qualquer hora.</li>
+      <li><strong>SEO técnico on-page:</strong> estrutura que o Google entende, com título, descrição, dados estruturados e velocidade.</li>
+    </ul>
+
+    <h2>Projetos publicados</h2>
+    <p>
+      O portfólio reúne 9 projetos publicados, sendo 2 em uso real: o site da
+      <a href="https://ramoscountry.com.br" target="_blank" rel="noopener noreferrer">Ramos Country</a>
+      e o da
+      <a href="https://naferreira.github.io/oldschool-barbershop/" target="_blank" rel="noopener noreferrer">OldSchool Barbershop</a>.
+      Os demais são demonstrações e projetos de estudo, sempre com o crédito do layout original quando existe.
+    </p>
+
+    <h2>Tecnologia</h2>
+    <p>
+      Os projetos usam HTML5, CSS3, Astro e Tailwind CSS; quando há necessidade de JavaScript,
+      também uso React. O chatbot deste site roda em Cloudflare Workers com a API do Google Gemini.
+    </p>
+
+    <h2>Atendimento</h2>
+    <p>
+      Estou em Barretos, São Paulo, e atendo clientes no Brasil e no exterior de forma remota.
+      O contato pode ser feito diretamente pelo WhatsApp, por e-mail ou pelo Workana.
+    </p>
+
+    <div class="actions">
+      <a
+        href="/contato/"
+        class="inline-flex items-center gap-1.5 rounded-md bg-accent px-5 py-3 text-sm font-medium text-white transition-opacity hover:opacity-90"
+      >
+        Ver página de contato
+      </a>
+      <a
+        href="/#portfolio"
+        class="inline-flex items-center gap-1.5 rounded-md border border-ink/20 px-5 py-3 text-sm font-medium text-ink transition-colors hover:border-ink/60"
+      >
+        Ver os projetos
+      </a>
+    </div>
+  </Article>
+</Layout>

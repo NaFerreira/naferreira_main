@@ -1,0 +1,57 @@
+---
+import { contact, whatsappHref } from '../config/site';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const copy = t(lang);
+const wa = whatsappHref(copy.hero.whatsappMessage);
+
+const action =
+  'inline-flex items-center justify-center gap-1.5 rounded-md px-5 py-3 text-sm font-medium transition-colors';
+---
+
+<section id="contato" class="bg-bg">
+  <div class="mx-auto max-w-6xl px-5 py-16 lg:py-24">
+    <p class="text-sm font-medium uppercase tracking-[0.14em] text-accent">{copy.contact.eyebrow}</p>
+    <h2 class="mt-4 max-w-[22ch] font-display text-3xl tracking-[-0.035em] md:text-4xl">
+      {copy.contact.title}
+    </h2>
+    <p class="mt-4 max-w-[52ch] text-[0.95rem] leading-relaxed text-ink/70">{copy.contact.lead}</p>
+
+    <div class="mt-8 flex flex-wrap items-center gap-3">
+      <a
+        href={wa}
+        target="_blank"
+        rel="noopener noreferrer"
+        class:list={[action, 'bg-accent text-white hover:opacity-90']}
+      >
+        {copy.contact.whatsapp}
+        <span aria-hidden="true">↗</span>
+      </a>
+      <a
+        href={`mailto:${contact.email}`}
+        class:list={[action, 'border border-ink/20 text-ink hover:border-ink/60']}
+      >
+        {copy.contact.email}
+      </a>
+      <a
+        href={contact.workana}
+        target="_blank"
+        rel="noopener noreferrer"
+        class:list={[action, 'border border-ink/20 text-ink hover:border-ink/60']}
+      >
+        {copy.contact.workana}
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    <p class="mt-6 text-sm text-muted">
+      <span class="font-medium text-ink/80">{copy.contact.locationLabel}:</span>
+      {copy.contact.location}
+    </p>
+  </div>
+</section>

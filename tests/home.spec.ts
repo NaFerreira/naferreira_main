@@ -11,6 +11,10 @@ async function mockGeo(page: Page, country: string | null) {
 
 test.beforeEach(async ({ page }) => {
   await mockGeo(page, 'BR');
+  // O snippet do AdSense vem no head; os testes não chamam o Google de verdade.
+  await page.route('https://pagead2.googlesyndication.com/**', (route) =>
+    route.fulfill({ contentType: 'application/javascript', body: '' }),
+  );
   // O banner de cookies tem testes próprios em consent.spec.ts.
   await page.addInitScript(() => localStorage.setItem('naferreira-consent', 'denied'));
 });
@@ -47,6 +51,19 @@ test.describe('página em português', () => {
     );
 
     expect(problems).toEqual([]);
+  });
+
+  test('declara o snippet do AdSense no head', async ({ page }) => {
+    await page.goto('./');
+
+    const snippet = page.locator('head script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]');
+    await expect(snippet).toHaveCount(1);
+    await expect(snippet).toHaveAttribute(
+      'src',
+      'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7389204852523305',
+    );
+    await expect(snippet).toHaveAttribute('async', '');
+    await expect(snippet).toHaveAttribute('crossorigin', 'anonymous');
   });
 
   test('o seletor de idioma mostra bandeira e nome acessível', async ({ page }) => {

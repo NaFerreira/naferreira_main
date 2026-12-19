@@ -20,6 +20,10 @@ async function mockAnalytics(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   await mockGeo(page, 'BR');
+  // O snippet do AdSense vem no head; os testes não chamam o Google de verdade.
+  await page.route('https://pagead2.googlesyndication.com/**', (route) =>
+    route.fulfill({ contentType: 'application/javascript', body: '' }),
+  );
   // A toolbar de desenvolvimento do Astro fica fixa no rodapé e cobre os botões do banner no dev.
   await page.addInitScript(() => {
     document.addEventListener('DOMContentLoaded', () => {
@@ -31,20 +35,41 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('banner de cookies e LGPD', () => {
-  test('sem escolha: mostra o banner e não chama o Google', async ({ page }) => {
+  test('sem escolha: mostra o banner e não carrega o GTM', async ({ page }) => {
     const requests = await mockAnalytics(page);
     await page.goto('./');
 
     const banner = page.locator('[data-consent-banner]');
     await expect(banner).toBeVisible();
-    await expect(banner).toContainText('Cookies de análise');
+    await expect(banner).toContainText('Cookies de análise e publicidade');
+    await expect(banner.getByRole('link', { name: 'Política de privacidade' })).toHaveAttribute(
+      'href',
+      '/privacidade/',
+    );
     await expect(banner.getByRole('button', { name: 'Aceitar' })).toBeVisible();
     await expect(banner.getByRole('button', { name: 'Recusar' })).toBeVisible();
     await expect(page.locator('script[data-analytics]')).toHaveCount(0);
     expect(requests).toEqual([]);
+
+    const consentDefault = await page.evaluate(() => {
+      const w = window as unknown as { dataLayer?: ArrayLike<unknown>[] };
+      return (w.dataLayer ?? []).map((entry) => Array.from(entry));
+    });
+    expect(consentDefault).toEqual([
+      [
+        'consent',
+        'default',
+        {
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+          analytics_storage: 'denied',
+        },
+      ],
+    ]);
   });
 
-  test('recusar fecha o banner, guarda a escolha e não chama o Google', async ({ page }) => {
+  test('recusar fecha o banner, guarda a escolha e não carrega o GTM', async ({ page }) => {
     const requests = await mockAnalytics(page);
     await page.goto('./');
 
@@ -88,7 +113,29 @@ test.describe('banner de cookies e LGPD', () => {
       };
     });
     expect(layer.gtag).toBe('function');
-    expect(layer.entries).toEqual([['js', 'date']]);
+    expect(layer.entries).toEqual([
+      [
+        'consent',
+        'default',
+        {
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+          analytics_storage: 'denied',
+        },
+      ],
+      [
+        'consent',
+        'update',
+        {
+          ad_storage: 'granted',
+          ad_user_data: 'granted',
+          ad_personalization: 'granted',
+          analytics_storage: 'granted',
+        },
+      ],
+      ['js', 'date'],
+    ]);
 
     // Visitante que já aceitou: carrega sozinho, sem banner.
     await page.reload();
@@ -105,6 +152,7 @@ test.describe('banner de cookies e LGPD', () => {
 
     await page.evaluate(() => {
       document.cookie = '_ga=1; path=/';
+      document.cookie = '__gads=1; path=/';
     });
 
     await page.locator('footer [data-consent-manage]').click();
@@ -125,6 +173,7 @@ test.describe('banner de cookies e LGPD', () => {
     await expect(page.locator('footer [data-consent-manage]')).toBeVisible();
     await expect(page.locator('script[data-analytics]')).toHaveCount(0);
     expect(await page.evaluate(() => document.cookie)).not.toContain('_ga=');
+    expect(await page.evaluate(() => document.cookie)).not.toContain('__gads=');
     expect(requests.length).toBe(1);
   });
 
@@ -135,7 +184,11 @@ test.describe('banner de cookies e LGPD', () => {
 
     const banner = page.locator('[data-consent-banner]');
     await expect(banner).toBeVisible();
-    await expect(banner).toContainText('Analytics cookies');
+    await expect(banner).toContainText('Analytics and advertising cookies');
+    await expect(banner.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute(
+      'href',
+      '/en/privacy/',
+    );
     await expect(banner.getByRole('button', { name: 'Accept' })).toBeVisible();
     await expect(banner.getByRole('button', { name: 'Decline' })).toBeVisible();
     await expect(page.locator('footer [data-consent-manage]')).toHaveText('Cookie preferences');

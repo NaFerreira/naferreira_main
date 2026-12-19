@@ -1,0 +1,73 @@
+---
+import Article from '../../components/Article.astro';
+import Layout from '../../layouts/Layout.astro';
+import { contact, whatsappHref } from '../../config/site';
+import { t } from '../../i18n/ui';
+
+const copy = t('en');
+const wa = whatsappHref(copy.hero.whatsappMessage);
+const action =
+  'inline-flex items-center justify-center gap-1.5 rounded-md px-5 py-3 text-sm font-medium transition-colors';
+---
+
+<Layout
+  lang="en"
+  path="/en/contact/"
+  altPath="/contato/"
+  title="Contact | naferreira"
+  description="Talk to Natan Borges Ferreira, a web developer in Barretos, Brazil: get in touch on WhatsApp, by email or on Workana for a website quote."
+>
+  <Article
+    eyebrow="Contact"
+    title="Get in touch"
+    lead="To ask for a quote or clear up questions about a project, message me on WhatsApp or send an email. Remote service across Brazil and abroad."
+  >
+    <h2>Contact channels</h2>
+    <ul>
+      <li>
+        <strong>WhatsApp:</strong>
+        <a href={wa} target="_blank" rel="noopener noreferrer">chat on WhatsApp</a>
+        — the most direct way to ask questions and request a quote.
+      </li>
+      <li>
+        <strong>Email:</strong>
+        <a href={`mailto:${contact.email}`}>{contact.email}</a>
+      </li>
+      <li>
+        <strong>Workana:</strong>
+        <a href={contact.workana} target="_blank" rel="noopener noreferrer">view my Workana profile</a>
+      </li>
+    </ul>
+
+    <h2>Where I am</h2>
+    <p>
+      Barretos, São Paulo · Brazil. I work remotely with clients in Brazil and abroad, with no need
+      for an in-person meeting.
+    </p>
+
+    <h2>What to send in your first message</h2>
+    <p>
+      If you can, tell me what your business needs, whether you already have a website or reference,
+      and your desired deadline. With that information I can understand the scope and reply with a
+      proposal.
+    </p>
+
+    <div class="actions">
+      <a
+        href={wa}
+        target="_blank"
+        rel="noopener noreferrer"
+        class:list={[action, 'bg-accent text-white hover:opacity-90']}
+      >
+        Chat on WhatsApp
+        <span aria-hidden="true">↗</span>
+      </a>
+      <a
+        href={`mailto:${contact.email}`}
+        class:list={[action, 'border border-ink/20 text-ink hover:border-ink/60']}
+      >
+        Send an email
+      </a>
+    </div>
+  </Article>
+</Layout>

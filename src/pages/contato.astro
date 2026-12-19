@@ -1,0 +1,73 @@
+---
+import Article from '../components/Article.astro';
+import Layout from '../layouts/Layout.astro';
+import { contact, whatsappHref } from '../config/site';
+import { t } from '../i18n/ui';
+
+const copy = t('pt-BR');
+const wa = whatsappHref(copy.hero.whatsappMessage);
+const action =
+  'inline-flex items-center justify-center gap-1.5 rounded-md px-5 py-3 text-sm font-medium transition-colors';
+---
+
+<Layout
+  lang="pt-BR"
+  path="/contato/"
+  altPath="/en/contact/"
+  title="Contato | naferreira"
+  description="Fale com Natan Borges Ferreira, desenvolvedor web em Barretos-SP: atendimento por WhatsApp, e-mail e Workana para orçamento de sites."
+>
+  <Article
+    eyebrow="Contato"
+    title="Fale comigo"
+    lead="Para pedir um orçamento ou tirar dúvidas sobre um projeto, fale comigo pelo WhatsApp ou por e-mail. Atendimento remoto para todo o Brasil e o exterior."
+  >
+    <h2>Canais de atendimento</h2>
+    <ul>
+      <li>
+        <strong>WhatsApp:</strong>
+        <a href={wa} target="_blank" rel="noopener noreferrer">falar no WhatsApp</a>
+        — o jeito mais direto de tirar dúvidas e pedir um orçamento.
+      </li>
+      <li>
+        <strong>E-mail:</strong>
+        <a href={`mailto:${contact.email}`}>{contact.email}</a>
+      </li>
+      <li>
+        <strong>Workana:</strong>
+        <a href={contact.workana} target="_blank" rel="noopener noreferrer">ver meu perfil no Workana</a>
+      </li>
+    </ul>
+
+    <h2>Onde estou</h2>
+    <p>
+      Barretos, São Paulo · Brasil. Atendo clientes no Brasil e no exterior de forma remota, sem
+      necessidade de encontro presencial.
+    </p>
+
+    <h2>O que enviar na primeira mensagem</h2>
+    <p>
+      Se puder, conte o que o seu negócio precisa, se já tem um site ou referência e qual é o prazo
+      desejado. Com essas informações eu consigo entender melhor o escopo e responder com uma
+      proposta.
+    </p>
+
+    <div class="actions">
+      <a
+        href={wa}
+        target="_blank"
+        rel="noopener noreferrer"
+        class:list={[action, 'bg-accent text-white hover:opacity-90']}
+      >
+        Falar no WhatsApp
+        <span aria-hidden="true">↗</span>
+      </a>
+      <a
+        href={`mailto:${contact.email}`}
+        class:list={[action, 'border border-ink/20 text-ink hover:border-ink/60']}
+      >
+        Enviar e-mail
+      </a>
+    </div>
+  </Article>
+</Layout>

@@ -1,0 +1,29 @@
+---
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const copy = t(lang);
+---
+
+<section id="faq" class="border-b border-ink/10 bg-surface">
+  <div class="mx-auto max-w-6xl px-5 py-16 lg:py-24">
+    <p class="text-sm font-medium uppercase tracking-[0.14em] text-accent">{copy.faq.eyebrow}</p>
+    <h2 class="mt-4 max-w-[24ch] font-display text-3xl tracking-[-0.035em] md:text-4xl">
+      {copy.faq.title}
+    </h2>
+    <p class="mt-4 max-w-[52ch] text-[0.95rem] leading-relaxed text-ink/70">{copy.faq.lead}</p>
+
+    <ul class="mt-10 divide-y divide-ink/10 border-y border-ink/10">
+      {copy.faq.items.map((item) => (
+        <li class="py-5">
+          <h3 class="font-display text-lg tracking-tight md:text-xl">{item.question}</h3>
+          <p class="mt-2 max-w-[70ch] text-[0.95rem] leading-relaxed text-ink/70">{item.answer}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
