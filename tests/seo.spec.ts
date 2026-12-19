@@ -260,9 +260,11 @@ test.describe('SEO técnico e AdSense', () => {
     const robots = readFileSync('dist/robots.txt', 'utf8');
     expect(robots).toContain('User-agent: *');
     expect(robots).toContain('Allow: /');
-    expect(robots).toContain('Sitemap: https://naferreira.com.br/sitemap-index.xml');
+    expect(robots).toContain('Sitemap: https://naferreira.com.br/sitemap.xml');
 
     expect(existsSync('dist/sitemap-index.xml')).toBe(true);
+    expect(existsSync('dist/sitemap.xml')).toBe(true);
+    expect(readFileSync('dist/sitemap.xml', 'utf8')).toBe(readFileSync('dist/sitemap-0.xml', 'utf8'));
     const sitemapFiles = readdirSync('dist').filter((file) => /^sitemap-.*\.xml$/.test(file));
     expect(sitemapFiles.length).toBeGreaterThan(0);
     const xml = sitemapFiles.map((file) => readFileSync(join('dist', file), 'utf8')).join('\n');

@@ -1,4 +1,6 @@
 // @ts-check
+import { copyFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 
 import react from '@astrojs/react';
@@ -28,6 +30,18 @@ for (const [pt, en] of Object.values(alternates)) {
   alternateLinks.set(enUrl, links);
 }
 
+// Cria também /sitemap.xml (o endereço mais comum) como cópia do sitemap-0.xml.
+const sitemapAlias = {
+  name: 'sitemap-alias',
+  hooks: {
+    'astro:build:done': ({ dir }) => {
+      const source = fileURLToPath(new URL('sitemap-0.xml', dir));
+      const target = fileURLToPath(new URL('sitemap.xml', dir));
+      if (existsSync(source)) copyFileSync(source, target);
+    },
+  },
+};
+
 // https://astro.build/config
 export default defineConfig({
   // Domínio próprio no GitHub Pages: https://naferreira.com.br
@@ -43,6 +57,7 @@ export default defineConfig({
         return item;
       },
     }),
+    sitemapAlias,
   ],
 
   vite: {
